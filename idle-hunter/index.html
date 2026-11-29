@@ -307,7 +307,7 @@ b,strong{font-weight:800}
     <canvas id="cv"></canvas>
     <div id="hudTop">
       <div id="stageChip"><span class="lbl">STAGE</span><b id="stageNum">1</b></div>
-      <button id="btnBoss" class="boss-btn" hidden>👑 보스 도전<small>탭하여 입장</small></button>
+      <button id="btnBoss" class="boss-btn" hidden>👑 보스 도전<small id="bossBtnSub">탭하여 입장</small></button>
     </div>
     <div id="hpWrap"><div id="hpFill"></div><span id="hpTxt">100/100</span></div>
     <div id="stageProg"><div id="stageProgFill"></div><span id="stageProgTxt">0 / 8</span></div>
@@ -331,7 +331,7 @@ b,strong{font-weight:800}
     <div id="adStrip">
       <button class="ad" data-ad="boost"><span><b>⚡ 2배속</b><em>공격 2배 · 3분</em></span><u class="tag">AD</u></button>
       <button class="ad" data-ad="fever"><span><b>🔥 피버</b><em>골드 x3 · 30초</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="free5"><span><b>🎰 무료 5회</b><em>3분 쿨</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="free5"><span><b>🎰 무료 5회</b><em id="free5Sub">3분 쿨</em></span><u class="tag">AD</u></button>
       <button class="ad" data-ad="offline" id="adOffline" hidden><span><b>💰 오프라인 2배</b><em>보상 대기</em></span><u class="tag">AD</u></button>
     </div>
 
@@ -442,8 +442,8 @@ var CFG = {
   baseGold: 3,
   goldMul: 1.21,
   eliteChance: 0.16,
-  bossHpMul: 15,
-  bossTime: 25,
+  bossHpMul: 9,
+  bossTime: 28,
   spawnGap: 0.8,
   maxMobs: 9
 };
@@ -739,6 +739,14 @@ function buildBackdrop() {
   for (var k = 0; k < n; k++) {
     W.trees.push({ x: (k + 0.34 + Math.random() * 0.3) * (CW / n), h: rnd(38, 74), s: rnd(0.7, 1.15), flip: Math.random() < 0.5 });
   }
+  W.rocks = [];
+  for (var rk = 0; rk < 7; rk++) {
+    W.rocks.push({ x: Math.random() * CW, y: W.groundY + rnd(4, (CH - W.groundY) * 0.92), r: rnd(3, 9), a: rnd(0.3, 0.7) });
+  }
+  W.grass = [];
+  for (var gs = 0; gs < 26; gs++) {
+    W.grass.push({ x: Math.random() * CW, y: W.groundY + rnd(-2, 4), h: rnd(3, 7), lean: rnd(-0.5, 0.5), c: Math.random() < 0.35 ? '120,235,255' : '90,60,140' });
+  }
 }
 
 /* ------------------------------------------------------------ entities */
@@ -841,7 +849,7 @@ function damageMob(m, amount, kind) {
   var crit = kind === 'crit' || Math.random() < st.crit;
   var dmg = amount * (crit ? st.critDmg : 1);
   m.hp -= dmg;
-  m.flash = 0.12;
+  m.flash = 0.07;
   var col = kind === 'tap' ? '#9beeff' : (crit ? '#ffd24a' : '#ffffff');
   popText(m.x, m.y - m.size - 4, (crit ? '✦' : '') + fmt(Math.round(dmg)), col, crit ? 15 : 11);
   if (kind === 'tap') { spark(m.x, m.y - m.size * 0.6, '#bff4ff', 4, 90); }
@@ -1250,6 +1258,29 @@ function render() {
     CX.beginPath(); CX.moveTo(0, yy); CX.lineTo(CW, yy); CX.stroke();
   }
 
+  // ground details: rocks + grass
+  for (var rki = 0; rki < W.rocks.length; rki++) {
+    var rk2 = W.rocks[rki];
+    CX.fillStyle = 'rgba(30,18,48,' + rk2.a + ')';
+    CX.beginPath(); CX.ellipse(rk2.x, rk2.y, rk2.r, rk2.r * 0.55, 0, 0, 6.283); CX.fill();
+    CX.fillStyle = 'rgba(120,200,255,' + (rk2.a * 0.18) + ')';
+    CX.beginPath(); CX.ellipse(rk2.x - rk2.r * 0.2, rk2.y - rk2.r * 0.25, rk2.r * 0.5, rk2.r * 0.2, 0, 0, 6.283); CX.fill();
+  }
+  for (var gi = 0; gi < W.grass.length; gi++) {
+    var gr2 = W.grass[gi];
+    CX.strokeStyle = 'rgba(' + gr2.c + ',.25)'; CX.lineWidth = 1;
+    CX.beginPath(); CX.moveTo(gr2.x, gr2.y);
+    CX.quadraticCurveTo(gr2.x + gr2.lean * 3, gr2.y - gr2.h * 0.6, gr2.x + gr2.lean * 6, gr2.y - gr2.h);
+    CX.stroke();
+  }
+
+  // hero ground glow
+  var hglow = CX.createRadialGradient(W.hero.x, g + 4, 2, W.hero.x, g + 4, 46);
+  hglow.addColorStop(0, 'rgba(70,225,255,.18)');
+  hglow.addColorStop(1, 'rgba(70,225,255,0)');
+  CX.fillStyle = hglow;
+  CX.beginPath(); CX.ellipse(W.hero.x, g + 4, 46, 12, 0, 0, 6.283); CX.fill();
+
   // embers
   for (var eb = 0; eb < W.embers.length; eb++) {
     var em2 = W.embers[eb];
@@ -1518,7 +1549,7 @@ function drawComps() {
 }
 
 function mobColor(m) {
-  if (m.flash > 0) return '#ffffff';
+  if (m.flash > 0) return '#ffd9ea';
   if (m.kind === 'boss') return '#ff5a8a';
   return MOB_DEF[m.kind].col;
 }
@@ -1533,7 +1564,7 @@ function drawMob(m) {
 
   if (m.kind === 'slime') {
     var sq = 1 + Math.sin(m.wob) * 0.08;
-    CX.fillStyle = m.flash > 0 ? '#fff' : 'rgba(60,220,150,.32)';
+    CX.fillStyle = m.flash > 0 ? '#d9fff0' : 'rgba(60,220,150,.32)';
     CX.beginPath();
     CX.ellipse(0, -s * 0.5, s * 1.02 / sq, s * 0.78 * sq, 0, Math.PI, 6.283);
     CX.lineTo(s * 1.02 / sq, 0); CX.lineTo(-s * 1.02 / sq, 0);
@@ -1580,7 +1611,7 @@ function drawMob(m) {
     }
     glowOff();
   } else if (m.kind === 'imp') {
-    CX.fillStyle = m.flash > 0 ? '#fff' : 'rgba(255,90,80,.28)';
+    CX.fillStyle = m.flash > 0 ? '#ffe3dc' : 'rgba(255,90,80,.28)';
     CX.strokeStyle = col; CX.lineWidth = 1.4; glowOn(col, 9);
     CX.beginPath(); CX.ellipse(0, -s * 0.6, s * 0.55, s * 0.62, 0, 0, 6.283);
     CX.fill(); CX.stroke();
@@ -1593,7 +1624,7 @@ function drawMob(m) {
     glowOff();
   } else if (m.kind === 'wraith') {
     var sway = Math.sin(m.wob * 0.8) * s * 0.12;
-    CX.fillStyle = m.flash > 0 ? '#fff' : 'rgba(110,255,215,.22)';
+    CX.fillStyle = m.flash > 0 ? '#e2fff8' : 'rgba(110,255,215,.22)';
     CX.strokeStyle = col; CX.lineWidth = 1.4; glowOn(col, 12);
     CX.beginPath();
     CX.moveTo(-s * 0.6, 0);
@@ -1648,7 +1679,7 @@ function drawBoss(m) {
   CX.fill(); CX.stroke();
 
   // body
-  CX.fillStyle = m.flash > 0 ? '#fff' : 'rgba(90,16,44,.88)';
+  CX.fillStyle = m.flash > 0 ? '#ffd2e4' : 'rgba(90,16,44,.88)';
   CX.beginPath();
   CX.moveTo(-s * 0.62, 0);
   CX.quadraticCurveTo(-s * 0.9, -s * 0.9, 0, -s * 1.35);
@@ -1816,7 +1847,7 @@ function renderHUD() {
     btn.hidden = false;
     gauge.hidden = true;
     var autoLeft = Math.max(0, Math.ceil(S.bossAuto || 0));
-    btn.innerHTML = '👑 보스 도전<small>STAGE ' + S.stage + ' · ' + (autoLeft > 0 ? autoLeft + '초 뒤 자동 입장' : '탭하여 입장') + '</small>';
+    $('#bossBtnSub').textContent = 'STAGE ' + S.stage + ' · ' + (autoLeft > 0 ? autoLeft + '초 뒤 자동 입장' : '탭하여 입장');
   } else {
     btn.hidden = true;
     gauge.hidden = true;
@@ -1840,7 +1871,8 @@ function renderHUD() {
   var bFree = $('.ad[data-ad="free5"]');
   if (bFree) {
     bFree.classList.toggle('cool', S.cd.free5 > 0);
-    bFree.innerHTML = '<span><b>🎰 무료 5회</b><em>' + (S.cd.free5 > 0 ? fmtTime(S.cd.free5) + ' 후' : '3분 쿨') + '</em></span><u class="tag">AD</u>';
+    var fs = $('#free5Sub');
+    if (fs) fs.textContent = S.cd.free5 > 0 ? fmtTime(S.cd.free5) + ' 후' : '3분 쿨';
   }
 
   // tabs alert dots
@@ -1940,26 +1972,27 @@ function buyUpgrade(key) {
 }
 
 /* ------------------------------------------------------------ skill tab */
+function skillCost(lv) { return Math.floor(140 * Math.pow(1.42, lv - 1)); }
+
 function renderSkills() {
   var box = $('#skillList'), html = '';
-  var st = stats();
   for (var i = 0; i < SKILLS.length; i++) {
-    var d = SKILLS[i], s = S.skills[d.id], cd = SK[d.id] || 0;
-    var cost = Math.floor(140 * Math.pow(1.42, s.lv - 1));
+    var d = SKILLS[i], s = S.skills[d.id];
     var dmgTxt = d.id === 'berserk'
-      ? '10초 공격력 +60% · 공속 +30% (Lv' + s.lv + ' 지속 +' + ((s.lv - 1) * 0.5).toFixed(1) + 's)'
+      ? '10초 공격력 +60% · 공속 +30% (Lv.' + s.lv + ')'
       : '피해 ' + Math.round(d.mult * 100) + '% ×' + (1 + 0.3 * (s.lv - 1)).toFixed(1) + ' · Lv.' + s.lv;
     html += '<div class="sk" data-sk="' + d.id + '">' +
-      '<div class="ico">' + d.icon + '<div class="cd' + (cd > 0 ? ' on' : '') + '"></div></div>' +
-      '<div class="mid"><div class="nm">' + d.name + ' <em class="' + (s.auto ? '' : 'off') + '">' + (s.auto ? '오토' : '수동') + '</em></div>' +
+      '<div class="ico">' + d.icon + '<div class="cd"></div></div>' +
+      '<div class="mid"><div class="nm">' + d.name + ' <em class="' + (s.auto ? '' : 'off') + ' ' + 'autotag">' + (s.auto ? '오토' : '수동') + '</em></div>' +
       '<div class="ef">' + dmgTxt + '</div></div>' +
       '<div class="act">' +
-      '<button class="mini ' + (s.auto ? 'on' : '') + '" data-auto="' + d.id + '">오토</button>' +
-      '<button class="mini cast" data-cast="' + d.id + '" ' + (cd > 0 ? 'disabled' : '') + '>' + (cd > 0 ? Math.ceil(cd) + 's' : '시전') + '</button>' +
-      '<button class="mini" data-up="' + d.id + '">⬆' + fmt(cost) + '</button>' +
+      '<button class="mini ' + (s.auto ? 'on' : '') + ' autobtn" data-auto="' + d.id + '">오토</button>' +
+      '<button class="mini cast" data-cast="' + d.id + '">시전</button>' +
+      '<button class="mini" data-up="' + d.id + '">⬆' + fmt(skillCost(s.lv)) + '</button>' +
       '</div></div>';
   }
   box.innerHTML = html;
+  tickSkills();
 
   var cbox = $('#compList'); var ch = '';
   for (var j = 0; j < COMPS.length; j++) {
@@ -1975,9 +2008,28 @@ function renderSkills() {
   cbox.innerHTML = ch;
 }
 
+/* light update for cooldown text, no DOM rebuild */
+function tickSkills() {
+  var box = $('#skillList');
+  if (!box) return;
+  for (var i = 0; i < SKILLS.length; i++) {
+    var d = SKILLS[i], cd = SK[d.id] || 0;
+    var row = box.querySelector('[data-sk="' + d.id + '"]');
+    if (!row) continue;
+    var cdEl = row.querySelector('.ico .cd');
+    if (cdEl) cdEl.classList.toggle('on', cd > 0);
+    var castBtn = row.querySelector('[data-cast]');
+    if (castBtn) {
+      var label = cd > 0 ? Math.ceil(cd) + 's' : '시전';
+      if (castBtn.textContent !== label) castBtn.textContent = label;
+      castBtn.disabled = cd > 0;
+    }
+  }
+}
+
 function skillEnhance(id) {
   var s = S.skills[id];
-  var cost = Math.floor(140 * Math.pow(1.42, s.lv - 1));
+  var cost = skillCost(s.lv);
   if (S.gold < cost) { toast('골드가 부족합니다'); AU.fail(); return; }
   S.gold -= cost; s.lv++;
   AU.level(); renderSkills();
@@ -2116,6 +2168,15 @@ function renderSummon() {
 
   $('#sum1').className = 'sum-btn' + (S.gems >= 30 ? '' : ' no');
   $('#sum10').className = 'sum-btn ten' + (S.gems >= 270 ? '' : ' no');
+  tickSummon();
+}
+
+function tickSummon() {
+  var d = $('#sumDia');
+  if (d) d.textContent = fmt(S.gems);
+  var s1 = $('#sum1'), s10 = $('#sum10');
+  if (s1) s1.className = 'sum-btn' + (S.gems >= 30 ? '' : ' no');
+  if (s10) s10.className = 'sum-btn ten' + (S.gems >= 270 ? '' : ' no');
 }
 
 function itemModal(id) {
@@ -2171,15 +2232,12 @@ function renderDungeon() {
   var html = '';
   for (var i = 0; i < DUNGEONS.length; i++) {
     var d = DUNGEONS[i];
-    var key = d.id === 'gold' ? 'dGold' : 'dGem';
-    var cd = S.cd[key] || 0;
-    var active = d.id === 'gold' ? S.buffs.gdGold : S.buffs.gdGem;
     html += '<div class="dg"><div class="ico">' + d.icon + '</div>' +
       '<div class="mid"><div class="nm">' + d.name + '</div><div class="ef">' + d.desc + '</div></div>' +
-      '<button class="btn' + (cd > 0 ? ' no' : '') + '" data-dg="' + d.id + '">' +
-      (active > 0 ? '진행 ' + fmtTime(active) : (cd > 0 ? fmtTime(cd) : '입장')) + '</button></div>';
+      '<button class="btn" data-dg="' + d.id + '">입장</button></div>';
   }
   $('#dungeonList').innerHTML = html;
+  tickDungeon();
 
   var gain = Math.max(2, Math.floor(S.stage / 10));
   var bonus = ((Math.pow(1.20, S.rebirth) - 1) * 100).toFixed(0);
@@ -2193,6 +2251,25 @@ function renderDungeon() {
     '장비·다이아·동료는 그대로 유지됩니다.' + (ready ? '' : '<br><span style="color:#ff7a9a">아직 STAGE ' + S.stage + ' — 20 도달 후 가능</span>') + '</div>' +
     '<button class="go' + (ready ? '' : ' no') + '" id="btnRebirth">환생하기 (+' + gain + '회 · ' + after + '%)</button>' +
     '</div>';
+}
+
+function tickDungeon() {
+  for (var i = 0; i < DUNGEONS.length; i++) {
+    var d = DUNGEONS[i];
+    var key = d.id === 'gold' ? 'dGold' : 'dGem';
+    var cd = S.cd[key] || 0;
+    var active = d.id === 'gold' ? S.buffs.gdGold : S.buffs.gdGem;
+    var btn = $('#dungeonList [data-dg="' + d.id + '"]');
+    if (!btn) continue;
+    var label = active > 0 ? '진행 ' + fmtTime(active) : (cd > 0 ? fmtTime(cd) : '입장');
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.classList.toggle('no', cd > 0);
+  }
+  var rb = $('#btnRebirth');
+  if (rb) {
+    var ready = canRebirth();
+    rb.classList.toggle('no', !ready);
+  }
 }
 
 function startDungeon(id) {
@@ -2465,9 +2542,9 @@ function frame(ts) {
     UI.lastHud = ts;
     renderHUD();
     if (UI.tab === 'grow') renderGrow(false);
-    if (UI.tab === 'skill' && ts - UI.growTimer > 500) { UI.growTimer = ts; renderSkills(); }
-    if (UI.tab === 'summon' && ts - UI.tSummon > 900) { UI.tSummon = ts; renderSummon(); }
-    if (UI.tab === 'dungeon' && ts - UI.tDungeon > 900) { UI.tDungeon = ts; renderDungeon(); }
+    if (UI.tab === 'skill') tickSkills();
+    if (UI.tab === 'summon') tickSummon();
+    if (UI.tab === 'dungeon') tickDungeon();
   }
   saveAcc += dt;
   if (saveAcc > 5) { saveAcc = 0; save(); }
