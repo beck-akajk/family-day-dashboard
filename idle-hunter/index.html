@@ -1437,75 +1437,103 @@ function drawCastle(x, g, sc) {
 
 function drawHero() {
   var h = W.hero, x = h.x, y = h.y;
-  var bob = Math.sin(W.time * 2.2) * 1.2;
+  var bob = Math.sin(W.time * 2.2) * 1.1;
+  var pull = h.anim > 0 ? 1 : 0;
   CX.save();
   CX.translate(x, y + bob);
-  CX.scale(1.16, 1.16);
+  CX.scale(1.22, 1.22);
 
-  // shadow
+  // ground shadow
   CX.fillStyle = 'rgba(0,0,0,.45)';
-  CX.beginPath(); CX.ellipse(0, 2, 17, 4.5, 0, 0, 6.283); CX.fill();
+  CX.beginPath(); CX.ellipse(0, 1, 15, 4, 0, 0, 6.283); CX.fill();
 
-  if (h.dead > 0) {
-    CX.globalAlpha = 0.45;
-    CX.rotate(-0.5);
-  }
+  if (h.dead > 0) { CX.globalAlpha = 0.4; CX.rotate(-0.62); }
 
-  // aura
-  var au = CX.createRadialGradient(0, -22, 2, 0, -22, 34);
-  au.addColorStop(0, 'rgba(80,230,255,.22)');
+  // soft aura
+  var au = CX.createRadialGradient(0, -22, 2, 0, -22, 30);
+  au.addColorStop(0, 'rgba(80,230,255,.20)');
   au.addColorStop(1, 'rgba(80,230,255,0)');
-  CX.fillStyle = au; CX.beginPath(); CX.arc(0, -22, 34, 0, 6.283); CX.fill();
+  CX.fillStyle = au; CX.beginPath(); CX.arc(0, -22, 30, 0, 6.283); CX.fill();
 
-  // cloak
+  // legs
+  CX.strokeStyle = '#241a44'; CX.lineWidth = 3.4; CX.lineCap = 'round';
   CX.beginPath();
-  CX.moveTo(0, 0);
-  CX.lineTo(-9, -30);
-  CX.quadraticCurveTo(-2, -38, 7, -30);
-  CX.lineTo(11, 0);
+  CX.moveTo(-3.4, -11); CX.lineTo(-4.6, 0);
+  CX.moveTo(3.4, -11); CX.lineTo(4.8, 0);
+  CX.stroke();
+
+  // cape behind (left)
+  CX.fillStyle = 'rgba(72,44,140,.55)';
+  CX.beginPath();
+  CX.moveTo(-4, -30);
+  CX.quadraticCurveTo(-19 - Math.sin(W.time * 2.4) * 2, -20, -12, -3);
+  CX.quadraticCurveTo(-8, -14, -1, -26);
+  CX.closePath(); CX.fill();
+
+  // cloak body
+  CX.beginPath();
+  CX.moveTo(-6.5, -30);
+  CX.quadraticCurveTo(-11.5, -14, -10, -1);
+  CX.lineTo(9.5, -1);
+  CX.quadraticCurveTo(11, -15, 6.5, -30);
   CX.closePath();
-  var cg = CX.createLinearGradient(-10, -34, 12, 0);
-  cg.addColorStop(0, '#2b2150'); cg.addColorStop(1, '#120b26');
+  var cg = CX.createLinearGradient(-8, -32, 10, -2);
+  cg.addColorStop(0, '#33265e'); cg.addColorStop(0.55, '#1d1436'); cg.addColorStop(1, '#100a20');
   CX.fillStyle = cg; CX.fill();
-  CX.strokeStyle = 'rgba(120,225,255,.55)'; CX.lineWidth = 1.1;
-  glowOn('rgba(90,220,255,.5)', 6); CX.stroke(); glowOff();
+  CX.strokeStyle = 'rgba(120,225,255,.5)'; CX.lineWidth = 1.1;
+  glowOn('rgba(90,220,255,.45)', 5); CX.stroke(); glowOff();
+
+  // belt
+  CX.strokeStyle = 'rgba(255,200,90,.55)'; CX.lineWidth = 1.4;
+  CX.beginPath(); CX.moveTo(-8, -14); CX.lineTo(8, -14); CX.stroke();
+
+  // shoulder pad
+  CX.fillStyle = '#2a1f4d';
+  CX.beginPath(); CX.ellipse(-4, -30, 5, 3.4, -0.2, 0, 6.283); CX.fill();
+  CX.strokeStyle = 'rgba(140,235,255,.45)'; CX.lineWidth = 0.9; CX.stroke();
 
   // hood
   CX.beginPath();
-  CX.moveTo(-3, -46);
-  CX.quadraticCurveTo(7, -50, 9, -38);
-  CX.quadraticCurveTo(6, -33, -3, -34);
-  CX.quadraticCurveTo(-8, -40, -3, -46);
-  CX.closePath();
-  CX.fillStyle = '#1a1236'; CX.fill();
-  CX.strokeStyle = 'rgba(140,235,255,.6)'; CX.lineWidth = 1; CX.stroke();
+  CX.ellipse(1.5, -37, 6.6, 7.4, -0.08, 0, 6.283);
+  var hg = CX.createLinearGradient(-5, -44, 8, -30);
+  hg.addColorStop(0, '#241a45'); hg.addColorStop(1, '#0f0a21');
+  CX.fillStyle = hg; CX.fill();
+  CX.strokeStyle = 'rgba(150,240,255,.6)'; CX.lineWidth = 1; CX.stroke();
+
+  // face shadow
+  CX.fillStyle = '#07040f';
+  CX.beginPath(); CX.ellipse(3, -36, 3.6, 4.2, 0, 0, 6.283); CX.fill();
 
   // eyes
-  CX.fillStyle = '#9ff4ff';
-  glowOn('#41e8ff', 8);
-  CX.beginPath(); CX.arc(3, -41, 1.7, 0, 6.283); CX.fill();
+  CX.fillStyle = '#b6f8ff';
+  glowOn('#41e8ff', 7);
+  CX.beginPath(); CX.arc(1.9, -37, 1.15, 0, 6.283); CX.fill();
+  CX.beginPath(); CX.arc(4.6, -37, 1.15, 0, 6.283); CX.fill();
   glowOff();
 
-  // bow
-  var pull = h.anim > 0 ? 1 : 0;
-  CX.strokeStyle = '#c9a24a'; CX.lineWidth = 2;
-  glowOn('rgba(255,200,80,.55)', 6);
+  // bow (held forward, right side)
+  CX.strokeStyle = '#d8ae52'; CX.lineWidth = 1.9;
+  glowOn('rgba(255,200,80,.5)', 6);
   CX.beginPath();
-  CX.arc(9, -26, 10, -1.35, 1.35);
-  CX.stroke();
-  CX.strokeStyle = 'rgba(230,240,255,.5)'; CX.lineWidth = 0.9;
-  CX.beginPath();
-  CX.moveTo(9 + Math.cos(-1.35) * 10, -26 + Math.sin(-1.35) * 10);
-  CX.lineTo(9 - 3 * pull, -26);
-  CX.lineTo(9 + Math.cos(1.35) * 10, -26 + Math.sin(1.35) * 10);
+  CX.arc(11, -24, 10.5, -1.28, 1.28);
   CX.stroke();
   glowOff();
 
-  // cape flutter
-  CX.strokeStyle = 'rgba(160,120,255,.45)'; CX.lineWidth = 1.4;
-  CX.beginPath(); CX.moveTo(-7, -28);
-  CX.quadraticCurveTo(-15 - Math.sin(W.time * 3) * 2, -18, -11, -8);
+  // bow string with pull
+  CX.strokeStyle = 'rgba(235,245,255,.55)'; CX.lineWidth = 0.9;
+  var topX = 11 + Math.cos(-1.28) * 10.5, topY = -24 + Math.sin(-1.28) * 10.5;
+  var botX = 11 + Math.cos(1.28) * 10.5, botY = -24 + Math.sin(1.28) * 10.5;
+  CX.beginPath();
+  CX.moveTo(topX, topY);
+  CX.lineTo(11 - 4.5 * pull, -24);
+  CX.lineTo(botX, botY);
   CX.stroke();
+
+  // nocked arrow flash
+  if (pull) {
+    CX.strokeStyle = 'rgba(255,235,180,.9)'; CX.lineWidth = 1.6;
+    CX.beginPath(); CX.moveTo(6.5, -24); CX.lineTo(17, -24); CX.stroke();
+  }
 
   CX.restore();
 }
