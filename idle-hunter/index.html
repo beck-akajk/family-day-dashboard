@@ -34,6 +34,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04040a;touc
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,sans-serif;
   color:var(--txt);}
 button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+[hidden]{display:none !important}
 b,strong{font-weight:800}
 #app{
   position:relative;margin:0 auto;height:100vh;height:100dvh;width:100%;
@@ -57,7 +58,6 @@ b,strong{font-weight:800}
 #stageChip b{font-size:16px;line-height:1;letter-spacing:.5px}
 #stageChip.boss{border-color:rgba(255,61,154,.7);box-shadow:0 0 18px rgba(255,61,154,.35)}
 #stageChip.boss .lbl{color:var(--pink)}
-
 .boss-btn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:1px;
   padding:6px 12px 5px;border-radius:12px;font-size:12px;font-weight:900;letter-spacing:.3px;
   background:linear-gradient(135deg,#ff2f7e,#ff8a3d);color:#fff;
@@ -122,11 +122,12 @@ b,strong{font-weight:800}
 #panel{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#080a16}
 #adStrip{flex:0 0 44px;display:flex;gap:5px;padding:5px 7px 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 #adStrip::-webkit-scrollbar{display:none}
-.ad{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:10px;
+.ad{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:3px 9px;border-radius:10px;
   background:linear-gradient(160deg,rgba(255,61,154,.16),rgba(255,176,46,.1));border:1px solid rgba(255,61,154,.4);
-  font-size:10px;font-weight:800;color:#ffd9ea;white-space:nowrap;line-height:1.12;text-align:left}
+  font-size:10px;font-weight:800;color:#ffd9ea;white-space:nowrap;line-height:1.18;text-align:left}
 .ad span{display:flex;flex-direction:column}
-.ad em{font-style:normal;font-size:8px;font-weight:700;color:#ffb8d6;opacity:.9}
+.ad b{font-size:10.5px;font-weight:900;letter-spacing:-.2px}
+.ad em{font-style:normal;font-size:8px;font-weight:700;color:#ffb8d6;opacity:.95;letter-spacing:0}
 .ad .tag{position:absolute;top:-4px;right:-3px;font-size:7px;font-weight:900;letter-spacing:.4px;color:#0a0714;
   background:var(--gold);border-radius:4px;padding:0 3px}
 .ad.cool{opacity:.5}
@@ -147,7 +148,7 @@ b,strong{font-weight:800}
 .tb.on{color:#fff;background:linear-gradient(160deg,rgba(65,232,255,.16),rgba(166,121,255,.16));border-color:rgba(65,232,255,.45);
   box-shadow:inset 0 0 14px rgba(65,232,255,.14)}
 .tb.on i{filter:none;opacity:1;text-shadow:0 0 8px rgba(65,232,255,.8)}
-.tb .dot{position:absolute;top:5px;right:calc(50% - 20px);width:6px;height:6px;border-radius:99px;background:var(--pink);
+.tb .dot{position:absolute;top:4px;right:9px;width:6px;height:6px;border-radius:99px;background:var(--pink);
   box-shadow:0 0 8px var(--pink);display:none}
 .tb.alert .dot{display:block;animation:bossPulse 1.2s infinite}
 
@@ -328,10 +329,10 @@ b,strong{font-weight:800}
 
   <section id="panel">
     <div id="adStrip">
-      <button class="ad" data-ad="boost"><span>⚡ 2배속·공격 2배<em>3분 지속</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="fever"><span>🔥 골드 피버<em>30초 x3</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="free5"><span>🎰 무료 소환 5회<em>3분 쿨</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="offline" id="adOffline" hidden><span>💰 오프라인 2배<em>보상 대기</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="boost"><span><b>⚡ 2배속</b><em>공격 2배 · 3분</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="fever"><span><b>🔥 피버</b><em>골드 x3 · 30초</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="free5"><span><b>🎰 무료 5회</b><em>3분 쿨</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="offline" id="adOffline" hidden><span><b>💰 오프라인 2배</b><em>보상 대기</em></span><u class="tag">AD</u></button>
     </div>
 
     <div id="tabBody">
@@ -766,7 +767,7 @@ function spawnMob(forceElite) {
   var hp = mobHp(S.stage) * d.hpMul * (elite ? 2.6 : 1);
   var m = {
     kind: kind, x: CW + rnd(20, 90), y: W.groundY - (d.fly ? rnd(26, 54) : rnd(0, 16)),
-    vy: 0, hp: hp, maxHp: hp, spd: d.spd * rnd(0.85, 1.15), size: d.size * (elite ? 1.32 : rnd(0.9, 1.08)),
+    vy: 0, hp: hp, maxHp: hp, spd: d.spd * rnd(0.85, 1.15), size: d.size * (elite ? 1.32 : rnd(0.9, 1.08)) * 1.15,
     elite: elite, atkT: rnd(0, 0.8), flash: 0, wob: Math.random() * 6.28, bob: Math.random() * 6.28,
     fly: !!d.fly, dead: false, born: 0
   };
@@ -777,7 +778,7 @@ function spawnBoss() {
   var hp = mobHp(S.stage) * CFG.bossHpMul;
   W.boss = {
     kind: 'boss', x: CW + 70, y: W.groundY, hp: hp, maxHp: hp, spd: 15,
-    size: 38, elite: true, atkT: 2, flash: 0, wob: 0, bob: 0, dead: false, born: 0, boss: true
+    size: 42, elite: true, atkT: 2, flash: 0, wob: 0, bob: 0, dead: false, born: 0, boss: true
   };
   W.bossT = CFG.bossTime;
   AU.boss();
@@ -1216,6 +1217,9 @@ function render() {
   }
   CX.lineTo(CW + 10, g); CX.closePath(); CX.fill();
 
+  // distant gothic castle
+  drawCastle(CW * 0.16, g, Math.min(1.1, CW / 340));
+
   // dead trees
   for (var tr = 0; tr < W.trees.length; tr++) drawTree(W.trees[tr]);
 
@@ -1371,11 +1375,37 @@ function drawTree(tr) {
   CX.restore();
 }
 
+function drawCastle(x, g, sc) {
+  CX.save();
+  CX.translate(x, g);
+  CX.scale(sc, sc);
+  CX.fillStyle = '#160b28';
+  // main keep
+  CX.fillRect(-16, -46, 32, 46);
+  // two towers
+  CX.fillRect(-26, -62, 10, 62);
+  CX.fillRect(16, -58, 9, 58);
+  // roofs
+  CX.beginPath(); CX.moveTo(-27, -62); CX.lineTo(-21, -80); CX.lineTo(-15, -62); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(15, -58); CX.lineTo(20.5, -74); CX.lineTo(26, -58); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-17, -46); CX.lineTo(0, -62); CX.lineTo(17, -46); CX.closePath(); CX.fill();
+  // crenellations
+  for (var i = -2; i <= 2; i++) CX.fillRect(i * 6.4, -49, 3.4, 3);
+  // glowing windows
+  CX.fillStyle = 'rgba(255,150,90,.5)';
+  CX.fillRect(-21, -46, 2.4, 3.4);
+  CX.fillRect(19.5, -42, 2.2, 3);
+  CX.fillStyle = 'rgba(120,220,255,.45)';
+  CX.fillRect(-2, -34, 3.4, 5);
+  CX.restore();
+}
+
 function drawHero() {
   var h = W.hero, x = h.x, y = h.y;
   var bob = Math.sin(W.time * 2.2) * 1.2;
   CX.save();
   CX.translate(x, y + bob);
+  CX.scale(1.16, 1.16);
 
   // shadow
   CX.fillStyle = 'rgba(0,0,0,.45)';
@@ -1810,7 +1840,7 @@ function renderHUD() {
   var bFree = $('.ad[data-ad="free5"]');
   if (bFree) {
     bFree.classList.toggle('cool', S.cd.free5 > 0);
-    bFree.innerHTML = '<span>🎰 무료 소환 5회<em>' + (S.cd.free5 > 0 ? fmtTime(S.cd.free5) + ' 후' : '3분 쿨') + '</em></span><u class="tag">AD</u>';
+    bFree.innerHTML = '<span><b>🎰 무료 5회</b><em>' + (S.cd.free5 > 0 ? fmtTime(S.cd.free5) + ' 후' : '3분 쿨') + '</em></span><u class="tag">AD</u>';
   }
 
   // tabs alert dots
