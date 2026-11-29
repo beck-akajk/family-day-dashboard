@@ -10,6 +10,9 @@
 </style></head>
 <body>
   <div class="col"><div class="lbl">390 x 844</div>
-    <iframe id="f" src="./index.html?frame=1" allow="autoplay"></iframe>
+    <iframe id="f" src="about:blank" allow="autoplay"></iframe>
   </div>
+  <script>
+    document.getElementById('f').src = './index.html?frame=1&t=' + Date.now();
+  </script>
 </body></html>
