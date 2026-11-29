@@ -1021,6 +1021,8 @@ function update(dt) {
     var dg = (S.buffs.gdGold > 0 || S.buffs.gdGem > 0);
     W.spawnT = CFG.spawnGap * (dg ? 0.45 : 1) * (0.8 + Math.random() * 0.45);
     spawnMob();
+    // keep the battlefield populated even when one hit kills them
+    if (W.mobs.length < 3 && !isBossStage(S.stage)) spawnMob();
   }
 
   // boss logic
@@ -1096,7 +1098,7 @@ function update(dt) {
         W.arrows.push({
           x: hero.x + 16, y: hero.y - 30,
           tx: target.x, ty: target.y - target.size * 0.55,
-          spd: 700, dmg: st.atk * (isCrit ? st.critDmg : 1), crit: isCrit, kind: 'hero', t: 0, life: 1.2
+          spd: 560, dmg: st.atk * (isCrit ? st.critDmg : 1), crit: isCrit, kind: 'hero', t: 0, life: 1.2
         });
       } else {
         W.atkT = 0.25;
@@ -2268,7 +2270,7 @@ function salvageItem(id) {
 }
 
 /* ------------------------------------------------------------ dungeon tab */
-function canRebirth() { return S.stage >= 20 || S.bestStage >= 20; }
+function canRebirth() { return S.stage >= 20; }
 function renderDungeon() {
   var html = '';
   for (var i = 0; i < DUNGEONS.length; i++) {
