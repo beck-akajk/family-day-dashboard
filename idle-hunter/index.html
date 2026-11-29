@@ -120,16 +120,16 @@ b,strong{font-weight:800}
 
 /* ---------------- panel ---------------- */
 #panel{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#080a16}
-#adStrip{flex:0 0 44px;display:flex;gap:5px;padding:5px 7px 3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#adStrip{flex:0 0 40px;display:flex;gap:5px;padding:5px 8px 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 #adStrip::-webkit-scrollbar{display:none}
-.ad{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:3px 9px;border-radius:10px;
+.ad{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 8px;border-radius:10px;
   background:linear-gradient(160deg,rgba(255,61,154,.16),rgba(255,176,46,.1));border:1px solid rgba(255,61,154,.4);
-  font-size:10px;font-weight:800;color:#ffd9ea;white-space:nowrap;line-height:1.18;text-align:left}
-.ad span{display:flex;flex-direction:column}
+  font-size:10px;font-weight:800;color:#ffd9ea;white-space:nowrap;line-height:1.15;text-align:left}
+.ad span{display:flex;flex-direction:row;align-items:baseline;gap:3px}
 .ad b{font-size:10.5px;font-weight:900;letter-spacing:-.2px}
-.ad em{font-style:normal;font-size:8px;font-weight:700;color:#ffb8d6;opacity:.95;letter-spacing:0}
-.ad .tag{position:absolute;top:-4px;right:-3px;font-size:7px;font-weight:900;letter-spacing:.4px;color:#0a0714;
-  background:var(--gold);border-radius:4px;padding:0 3px}
+.ad em{font-style:normal;font-size:8.5px;font-weight:700;color:#ffb8d6;opacity:.95;letter-spacing:0}
+.ad .tag{position:absolute;top:-5px;right:-3px;font-size:6.5px;font-weight:900;letter-spacing:.3px;color:#0a0714;
+  background:var(--gold);border-radius:4px;padding:0 3px;line-height:1.4}
 .ad.cool{opacity:.5}
 .ad:active{transform:scale(.96)}
 
@@ -329,10 +329,10 @@ b,strong{font-weight:800}
 
   <section id="panel">
     <div id="adStrip">
-      <button class="ad" data-ad="boost"><span><b>⚡ 2배속</b><em>공격 2배 · 3분</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="fever"><span><b>🔥 피버</b><em>골드 x3 · 30초</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="boost"><span><b>⚡ 2배속</b><em>3분</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="fever"><span><b>🔥 피버</b><em>30초</em></span><u class="tag">AD</u></button>
       <button class="ad" data-ad="free5"><span><b>🎰 무료 5회</b><em id="free5Sub">3분 쿨</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="offline" id="adOffline" hidden><span><b>💰 오프라인 2배</b><em>보상 대기</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="offline" id="adOffline" hidden><span><b>💰 오프라인 2배</b><em>대기</em></span><u class="tag">AD</u></button>
     </div>
 
     <div id="tabBody">
@@ -1241,7 +1241,7 @@ function render() {
 
   // ground
   var gr = CX.createLinearGradient(0, g, 0, CH);
-  gr.addColorStop(0, '#1c0c28'); gr.addColorStop(0.55, '#0d0618'); gr.addColorStop(1, '#070310');
+  gr.addColorStop(0, '#33184e'); gr.addColorStop(0.35, '#1e0f33'); gr.addColorStop(1, '#0e0820');
   CX.fillStyle = gr;
   CX.fillRect(-10, g, CW + 20, CH - g + 12);
 
@@ -1365,9 +1365,9 @@ function render() {
   CX.fillRect(0, g - 4, CW, 38);
 
   // vignette
-  var vg = CX.createRadialGradient(CW * 0.5, CH * 0.5, CH * 0.30, CW * 0.5, CH * 0.5, CH * 0.86);
+  var vg = CX.createRadialGradient(CW * 0.5, CH * 0.5, CH * 0.34, CW * 0.5, CH * 0.5, CH * 0.9);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  vg.addColorStop(1, 'rgba(0,0,0,.44)');
   CX.fillStyle = vg;
   CX.fillRect(0, 0, CW, CH);
 
@@ -1564,16 +1564,21 @@ function drawMob(m) {
 
   if (m.kind === 'slime') {
     var sq = 1 + Math.sin(m.wob) * 0.08;
-    CX.fillStyle = m.flash > 0 ? '#d9fff0' : 'rgba(60,220,150,.32)';
+    var sw = s * 1.02 / sq;
+    CX.fillStyle = m.flash > 0 ? '#d9fff0' : 'rgba(60,220,150,.30)';
     CX.beginPath();
-    CX.ellipse(0, -s * 0.5, s * 1.02 / sq, s * 0.78 * sq, 0, Math.PI, 6.283);
-    CX.lineTo(s * 1.02 / sq, 0); CX.lineTo(-s * 1.02 / sq, 0);
+    CX.moveTo(-sw, 0);
+    CX.bezierCurveTo(-sw * 1.05, -s * 1.05 * sq, sw * 1.05, -s * 1.05 * sq, sw, 0);
+    CX.quadraticCurveTo(0, s * 0.18, -sw, 0);
+    CX.closePath();
     CX.fill();
     CX.strokeStyle = col; CX.lineWidth = 1.5;
     glowOn(col, 10); CX.stroke(); glowOff();
     CX.fillStyle = '#0a2a1c';
-    CX.beginPath(); CX.arc(-s * 0.3, -s * 0.62, s * 0.13, 0, 6.283); CX.fill();
-    CX.beginPath(); CX.arc(s * 0.3, -s * 0.62, s * 0.13, 0, 6.283); CX.fill();
+    CX.beginPath(); CX.arc(-s * 0.3, -s * 0.6, s * 0.14, 0, 6.283); CX.fill();
+    CX.beginPath(); CX.arc(s * 0.3, -s * 0.6, s * 0.14, 0, 6.283); CX.fill();
+    CX.fillStyle = 'rgba(255,255,255,.5)';
+    CX.beginPath(); CX.ellipse(-s * 0.36, -s * 0.92, s * 0.16, s * 0.08, -0.5, 0, 6.283); CX.fill();
   } else if (m.kind === 'bat') {
     var wf = Math.sin(m.bob * 4) * 0.5 + 0.5;
     CX.fillStyle = 'rgba(150,100,255,.28)';
