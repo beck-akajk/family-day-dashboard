@@ -1020,7 +1020,7 @@ function update(dt) {
     if (W.bossT <= 0) {
       var bm = W.boss;
       W.boss = null; W.bossT = 0;
-      S.bossReady = false; S.bossRetry = 6; S.bossAuto = 6;
+      S.bossReady = false; S.bossRetry = 10; S.bossAuto = 10;
       toast('보스 퇴각… 강화 후 재도전!', 1900);
       AU.fail();
       W.mobs.forEach(function (m) { m.dead = true; });
@@ -1055,7 +1055,9 @@ function update(dt) {
         shake(2);
         if (hero.hp <= 0 && !hero.dead) {
           hero.hp = 0; hero.dead = 3; AU.die(); shake(7);
-          toast('쓰러졌다… 3초 후 부활', 1800);
+          toast('쓰러졌다… 3초 후 부활 (체력 강화 추천)', 1900);
+          W.mobs.forEach(function (mm) { mm.atkT = 1.6; });
+          if (W.boss) W.boss.atkT = 2.2;
         }
       }
     }
@@ -1071,11 +1073,11 @@ function update(dt) {
       bmob.atkT -= dt;
       if (bmob.atkT <= 0) {
         bmob.atkT = 1.6;
-        var bd = mobDmg(S.stage) * 3.2;
+        var bd = mobDmg(S.stage) * 1.8;
         hero.hp -= bd; hero.hitFlash = 0.3;
         popText(hero.x, hero.y - 54, '-' + fmt(Math.round(bd)), '#ff4d6a', 13);
         shake(4); AU.hit();
-        if (hero.hp <= 0 && !hero.dead) { hero.hp = 0; hero.dead = 3; AU.die(); toast('쓰러졌다… 3초 후 부활', 1800); }
+        if (hero.hp <= 0 && !hero.dead) { hero.hp = 0; hero.dead = 3; AU.die(); toast('쓰러졌다… 3초 후 부활 (체력 강화 추천)', 1900); if (W.boss) W.boss.atkT = 2.2; }
       }
     }
   }
@@ -1601,19 +1603,23 @@ function drawMob(m) {
     glowOff();
   } else if (m.kind === 'skel') {
     CX.strokeStyle = col; CX.lineWidth = 1.4; glowOn(col, 8);
-    CX.fillStyle = 'rgba(150,215,255,.2)';
-    CX.beginPath(); CX.arc(0, -s * 1.15, s * 0.5, 0, 6.283); CX.fill(); CX.stroke();
-    CX.fillStyle = '#0b1c2a';
-    CX.beginPath(); CX.arc(-s * 0.18, -s * 1.18, s * 0.12, 0, 6.283); CX.fill();
-    CX.beginPath(); CX.arc(s * 0.18, -s * 1.18, s * 0.12, 0, 6.283); CX.fill();
-    CX.strokeStyle = col;
-    CX.beginPath(); CX.moveTo(0, -s * 0.65); CX.lineTo(0, 0); CX.stroke();
-    for (var r = 0; r < 3; r++) {
+    CX.fillStyle = 'rgba(150,215,255,.18)';
+    CX.beginPath(); CX.moveTo(0, -s * 0.72); CX.lineTo(0, -s * 0.05); CX.stroke();
+    for (var rr = 0; rr < 3; rr++) {
       CX.beginPath();
-      CX.moveTo(-s * 0.42, -s * (0.55 - r * 0.15));
-      CX.quadraticCurveTo(0, -s * (0.48 - r * 0.15), s * 0.42, -s * (0.55 - r * 0.15));
+      CX.moveTo(-s * 0.42, -s * (0.58 - rr * 0.16));
+      CX.quadraticCurveTo(0, -s * (0.5 - rr * 0.16), s * 0.42, -s * (0.58 - rr * 0.16));
       CX.stroke();
     }
+    CX.beginPath(); CX.arc(0, -s * 1.08, s * 0.54, 0, 6.283); CX.fill(); CX.stroke();
+    CX.beginPath(); CX.moveTo(-s * 0.26, -s * 0.6); CX.lineTo(s * 0.26, -s * 0.6); CX.stroke();
+    CX.fillStyle = '#06121c';
+    CX.beginPath(); CX.arc(-s * 0.19, -s * 1.1, s * 0.15, 0, 6.283); CX.fill();
+    CX.beginPath(); CX.arc(s * 0.19, -s * 1.1, s * 0.15, 0, 6.283); CX.fill();
+    CX.fillStyle = '#8ff2ff';
+    glowOn('#8ff2ff', 6);
+    CX.beginPath(); CX.arc(-s * 0.19, -s * 1.1, s * 0.06, 0, 6.283); CX.fill();
+    CX.beginPath(); CX.arc(s * 0.19, -s * 1.1, s * 0.06, 0, 6.283); CX.fill();
     glowOff();
   } else if (m.kind === 'imp') {
     CX.fillStyle = m.flash > 0 ? '#ffe3dc' : 'rgba(255,90,80,.28)';
@@ -2130,8 +2136,8 @@ function summon(n, free) {
   var list = '';
   for (var k = 0; k < got.length; k++) {
     var g = GRADES[got[k].grade];
-    list += '<div class="let" style="color:var(' + ('--' + g.cls) + ')">' + SLOTS[got[k].slot].icon + ' ' +
-      SLOTS[got[k].slot].names[got[k].grade] + ' <span style="margin-left:auto;font-size:9px;color:#8d95c4">' + g.name + '</span></div>';
+    list += '<div class="let" style="color:var(--' + g.cls + ')">' + SLOTS[got[k].slot].icon + ' ' +
+      SLOTS[got[k].slot].names[got[k].grade] + ' <span style="margin-left:auto;font-size:9px;font-weight:900;color:var(--' + g.cls + ')">' + g.name + '</span></div>';
   }
   modal('<h3>🎰 소환 결과</h3><div class="body">획득 장비 <b>' + n + '개</b> · 좋은 등급은 자동 장착, 같은 등급 3개는 자동 합성됩니다.</div>' +
     '<div class="lets">' + list + '</div><div class="btns"><button class="pri" onclick="closeModal()">확인</button></div>');
@@ -2285,6 +2291,7 @@ function startDungeon(id) {
   if (id === 'gold') S.buffs.gdGold = d.dur; else S.buffs.gdGem = d.dur;
   S.cd[key] = d.dur + d.cd;
   W.mobs.length = 0;
+  if (W.boss) { W.boss = null; W.bossT = 0; S.bossReady = false; S.bossRetry = 8; S.bossAuto = 8; }
   toast(d.icon + ' ' + d.name + ' 입장!', 1600);
   AU.summon(2);
   shake(3);
