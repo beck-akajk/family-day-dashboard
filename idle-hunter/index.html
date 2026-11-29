@@ -266,6 +266,8 @@ b,strong{font-weight:800}
 .reb .go{width:100%;height:38px;margin-top:8px;border-radius:11px;font-size:12px;font-weight:900;
   background:linear-gradient(160deg,#ff2f7e,#a679ff);color:#fff;box-shadow:0 3px 14px rgba(255,61,154,.35)}
 .reb .go.no{background:#1a1e38;color:#5d6690;box-shadow:none;border:1px solid #2a3054}
+.reset-btn{display:block;width:100%;height:32px;margin:12px 0 4px;border-radius:10px;font-size:10px;font-weight:800;
+  color:#5c6490;background:rgba(255,255,255,.03);border:1px solid #1e2440}
 
 /* ---------------- modal / ad ---------------- */
 #modalRoot{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;
@@ -380,6 +382,7 @@ b,strong{font-weight:800}
         <div id="dungeonList"></div>
         <div class="sec-title"><b>환생</b><span>영구 배수 획득</span></div>
         <div id="rebirthBox"></div>
+        <button id="btnReset" class="reset-btn">게임 초기화 (진행 삭제)</button>
       </div>
     </div>
 
@@ -903,6 +906,16 @@ function killMob(m) {
   }
 }
 
+function heroDies() {
+  var h = W.hero;
+  if (h.dead > 0) return;
+  h.hp = 0; h.dead = 3;
+  AU.die(); shake(6);
+  if (W.boss) failBoss('쓰러져 보스 퇴각… 강화 후 재도전!');
+  else toast('쓰러졌다… 3초 후 부활', 1900);
+  W.mobs.forEach(function (m) { m.atkT = 1.6; });
+}
+
 /* ------------------------------------------------------------ skills */
 var SK = {};
 function skillLv(id) { return S.skills[id] ? S.skills[id].lv : 1; }
@@ -1018,13 +1031,7 @@ function update(dt) {
   if (W.boss) {
     W.bossT -= dt;
     if (W.bossT <= 0) {
-      var bm = W.boss;
-      W.boss = null; W.bossT = 0;
-      S.bossReady = false; S.bossRetry = 10; S.bossAuto = 10;
-      toast('보스 퇴각… 강화 후 재도전!', 1900);
-      AU.fail();
-      W.mobs.forEach(function (m) { m.dead = true; });
-      W.mobs.length = 0;
+      failBoss('보스 퇴각… 강화 후 재도전!');
     }
   }
   if (S.bossRetry > 0) {
@@ -1053,12 +1060,7 @@ function update(dt) {
         hero.hitFlash = 0.25;
         popText(hero.x, hero.y - 52, '-' + fmt(Math.round(dmg)), '#ff6b7d', 11);
         shake(2);
-        if (hero.hp <= 0 && !hero.dead) {
-          hero.hp = 0; hero.dead = 3; AU.die(); shake(7);
-          toast('쓰러졌다… 3초 후 부활 (체력 강화 추천)', 1900);
-          W.mobs.forEach(function (mm) { mm.atkT = 1.6; });
-          if (W.boss) W.boss.atkT = 2.2;
-        }
+        if (hero.hp <= 0) heroDies();
       }
     }
   }
@@ -1077,7 +1079,7 @@ function update(dt) {
         hero.hp -= bd; hero.hitFlash = 0.3;
         popText(hero.x, hero.y - 54, '-' + fmt(Math.round(bd)), '#ff4d6a', 13);
         shake(4); AU.hit();
-        if (hero.hp <= 0 && !hero.dead) { hero.hp = 0; hero.dead = 3; AU.die(); toast('쓰러졌다… 3초 후 부활 (체력 강화 추천)', 1900); if (W.boss) W.boss.atkT = 2.2; }
+        if (hero.hp <= 0) heroDies();
       }
     }
   }
@@ -2425,6 +2427,26 @@ function startBoss() {
   renderHUD();
 }
 
+function failBoss(msg) {
+  if (!W.boss) return;
+  W.boss = null; W.bossT = 0;
+  S.bossReady = false; S.bossRetry = 10; S.bossAuto = 10;
+  W.mobs.forEach(function (m) { m.dead = true; });
+  W.mobs.length = 0;
+  toast(msg || '보스 퇴각… 강화 후 재도전!', 1900);
+  AU.fail();
+}
+
+function resetGame() {
+  modal('<h3>게임 초기화</h3><div class="body">STAGE·골드·장비·환생 기록까지 <b>모든 진행 상황이 삭제</b>됩니다.<br>계속할까요?</div>' +
+    '<div class="btns"><button onclick="closeModal()">취소</button>' +
+    '<button class="pri" onclick="doReset()">초기화</button></div>');
+}
+function doReset() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+  location.reload();
+}
+
 /* ------------------------------------------------------------ bind */
 function bindUI() {
   // tabs
@@ -2483,6 +2505,7 @@ function bindUI() {
     var b = e.target;
     if (b.id === 'btnRebirth') { AU.init(); doRebirth(); }
   });
+  $('#btnReset').addEventListener('click', function () { AU.init(); resetGame(); });
   // ads
   $$('#adStrip .ad').forEach(function (b) {
     b.addEventListener('click', function () {
