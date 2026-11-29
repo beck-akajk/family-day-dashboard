@@ -128,8 +128,8 @@ b,strong{font-weight:800}
 .ad span{display:flex;flex-direction:row;align-items:baseline;gap:3px}
 .ad b{font-size:10.5px;font-weight:900;letter-spacing:-.2px}
 .ad em{font-style:normal;font-size:8.5px;font-weight:700;color:#ffb8d6;opacity:.95;letter-spacing:0}
-.ad .tag{position:absolute;top:-5px;right:-3px;font-size:6.5px;font-weight:900;letter-spacing:.3px;color:#0a0714;
-  background:var(--gold);border-radius:4px;padding:0 3px;line-height:1.4}
+.ad .tag{position:static;flex:0 0 auto;font-size:6.5px;font-weight:900;letter-spacing:.3px;color:#2a1206;
+  background:var(--gold);border-radius:3px;padding:1px 3px;line-height:1.1}
 .ad.cool{opacity:.5}
 .ad:active{transform:scale(.96)}
 
@@ -154,23 +154,23 @@ b,strong{font-weight:800}
 
 /* ---------------- generic cards ---------------- */
 .sec-title{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:800;color:#7f89b8;
-  letter-spacing:.6px;margin:6px 2px 5px}
+  letter-spacing:.6px;margin:4px 2px 4px}
 .sec-title b{color:#c9d3ff;font-size:11px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:10px;background:#0c0f1e;border:1px solid #1e2444;margin-bottom:7px}
-.seg button{height:26px;border-radius:8px;font-size:11px;font-weight:900;color:#8a94c4;letter-spacing:.3px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:10px;background:#0c0f1e;border:1px solid #1e2444;margin-bottom:5px}
+.seg button{height:24px;border-radius:8px;font-size:11px;font-weight:900;color:#8a94c4;letter-spacing:.3px}
 .seg button.on{background:linear-gradient(160deg,#37d3ff,#8a6bff);color:#04121c;box-shadow:0 0 12px rgba(65,232,255,.4)}
 
-.up{display:flex;align-items:center;gap:8px;padding:7px 8px;margin-bottom:6px;border-radius:12px;
+.up{display:flex;align-items:center;gap:7px;padding:5px 8px;margin-bottom:5px;border-radius:12px;
   background:linear-gradient(100deg,#12162e,#0e1226 65%);border:1px solid #232a4e;position:relative;overflow:hidden}
 .up:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);opacity:.75}
-.up .ico{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;font-size:14px;
+.up .ico{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;font-size:14px;
   background:rgba(65,232,255,.1);border:1px solid rgba(65,232,255,.24)}
 .up .mid{flex:1 1 auto;min-width:0}
-.up .nm{font-size:11.5px;font-weight:800;display:flex;align-items:center;gap:5px}
+.up .nm{font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px}
 .up .nm span{font-size:9px;font-weight:800;color:#5fe1ff;background:rgba(65,232,255,.12);padding:0 4px;border-radius:5px}
-.up .ef{font-size:9.5px;color:#939dd0;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up .ef{font-size:9px;color:#939dd0;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up .ef b{color:#dbe3ff}
-.buy{flex:0 0 auto;min-width:78px;height:34px;border-radius:10px;padding:0 7px;display:flex;flex-direction:column;
+.buy{flex:0 0 auto;min-width:76px;height:30px;border-radius:10px;padding:0 7px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;line-height:1.05;
   background:linear-gradient(160deg,#2b8cff,#7a5cff);box-shadow:0 2px 10px rgba(60,110,255,.35)}
 .buy .c{font-size:10.5px;font-weight:900;color:#fff;white-space:nowrap}
@@ -331,10 +331,10 @@ b,strong{font-weight:800}
 
   <section id="panel">
     <div id="adStrip">
-      <button class="ad" data-ad="boost"><span><b>⚡ 2배속</b><em>3분</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="fever"><span><b>🔥 피버</b><em>30초</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="free5"><span><b>🎰 무료 5회</b><em id="free5Sub">3분 쿨</em></span><u class="tag">AD</u></button>
-      <button class="ad" data-ad="offline" id="adOffline" hidden><span><b>💰 오프라인 2배</b><em>대기</em></span><u class="tag">AD</u></button>
+      <button class="ad" data-ad="boost"><u class="tag">AD</u><span><b>⚡ 2배속</b><em>3분</em></span></button>
+      <button class="ad" data-ad="fever"><u class="tag">AD</u><span><b>🔥 피버</b><em>30초</em></span></button>
+      <button class="ad" data-ad="free5"><u class="tag">AD</u><span><b>🎰 무료 5회</b><em id="free5Sub">3분 쿨</em></span></button>
+      <button class="ad" data-ad="offline" id="adOffline" hidden><u class="tag">AD</u><span><b>💰 오프라인 2배</b><em>대기</em></span></button>
     </div>
 
     <div id="tabBody">
