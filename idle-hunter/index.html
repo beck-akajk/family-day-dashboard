@@ -3248,7 +3248,7 @@ function awardRun() {
   SAVE.best.stage = Math.max(SAVE.best.stage, Math.min(4, run.bossIdx + (run.cleared ? 0 : 1)));
   if (run.cleared) SAVE.best.clear = true;
   SAVE.runs++; SAVE.kills += run.kills;
-  SAVE.lastRuns = (SAVE.lastRuns || []).concat([{ t: Math.floor(run.t), k: run.kills, lv: run.player.level, g: Math.floor(run.gold * mult), clear: !!run.cleared }]).slice(-6);
+  if (run.t >= 5) SAVE.lastRuns = (SAVE.lastRuns || []).concat([{ t: Math.floor(run.t), k: run.kills, lv: run.player.level, g: Math.floor(run.gold * mult), clear: !!run.cleared }]).slice(-6);
   saveNow();
 }
 function showResult(cleared) {
