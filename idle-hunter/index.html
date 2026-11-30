@@ -30,7 +30,9 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
   font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-#app{position:fixed;inset:0;overflow:hidden}
+body{background:#06070d radial-gradient(ellipse at 50% 0%,rgba(40,60,120,.18),rgba(4,5,12,0) 60%)}
+#app{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100vw,430px);height:100vh;overflow:hidden;
+  background:#0a0b14;box-shadow:0 0 0 1px rgba(120,150,220,.10),0 0 90px rgba(80,120,220,.16)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
 .hide{display:none!important}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -1825,7 +1827,9 @@ function initRender() {
 }
 function resizeCanvas() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = window.innerWidth, h = window.innerHeight;
+  const app = document.getElementById('app');
+  const w = app ? app.clientWidth : window.innerWidth;
+  const h = app ? app.clientHeight : window.innerHeight;
   G.vw = w; G.vh = h; G.dpr = dpr; R.dpr = dpr;
   R.cv.width = Math.round(w * dpr); R.cv.height = Math.round(h * dpr);
   R.cv.style.width = w + 'px'; R.cv.style.height = h + 'px';
