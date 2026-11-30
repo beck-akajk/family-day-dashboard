@@ -986,9 +986,9 @@ function moveEnt(map, e, dx, dy, r) {
 
 /* ---------------- 적 정의 ---------------- */
 const EN = {
-  slime: { hp: 24, spd: 50, r: 16, dmg: 6, xp: 2, gold: 2, w: 15, h: 13 },
-  skeleton: { hp: 40, spd: 62, r: 15, dmg: 8, xp: 3, gold: 3, w: 14, h: 19 },
-  bat: { hp: 18, spd: 108, r: 12, dmg: 6, xp: 2, gold: 2, w: 16, h: 11 },
+  slime: { hp: 24, spd: 50, r: 16, dmg: 6, xp: 3, gold: 2, w: 15, h: 13 },
+  skeleton: { hp: 40, spd: 62, r: 15, dmg: 8, xp: 4, gold: 3, w: 14, h: 19 },
+  bat: { hp: 18, spd: 108, r: 12, dmg: 6, xp: 3, gold: 2, w: 16, h: 11 },
   charger: { hp: 130, spd: 58, r: 21, dmg: 15, xp: 9, gold: 10, w: 17, h: 21, elite: true },
   mage: { hp: 58, spd: 42, r: 15, dmg: 0, xp: 5, gold: 6, w: 14, h: 19, ranged: true },
 };
@@ -1341,7 +1341,7 @@ function updateRun(dt) {
   // 레벨업 처리
   if (p.xp >= p.need) {
     p.xp -= p.need; p.level++;
-    p.need = Math.round(CFG.xpBase + p.level * 2.4 + Math.pow(p.level, 1.28));
+    p.need = Math.round(CFG.xpBase + p.level * 2.2 + Math.pow(p.level, 1.22));
     G.pendingLevels++;
     if (G.state === 'playing') openLevelUp();
   }
