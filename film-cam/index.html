@@ -856,15 +856,20 @@ function selectPreset(id){
 
 /* ---------- sheets ---------- */
 var backdrop = $("#backdrop"), paywall = $("#paywall"), saveSheet = $("#saveSheet");
+paywall.setAttribute("inert","");
+saveSheet.setAttribute("inert","");
 
 function openSheet(el){
   backdrop.classList.add("on");
+  el.removeAttribute("inert");
   el.classList.add("on");
 }
 function closeSheets(){
   backdrop.classList.remove("on");
   paywall.classList.remove("on");
   saveSheet.classList.remove("on");
+  paywall.setAttribute("inert","");
+  saveSheet.setAttribute("inert","");
 }
 function openPaywall(){ openSheet(paywall); }
 function openSave(){ 
