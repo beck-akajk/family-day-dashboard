@@ -1027,7 +1027,7 @@ function createRun() {
     x: map.spawn.x, y: map.spawn.y, vx: 0, vy: 0,
     r: CFG.playerR, hp: st.maxHp, maxHp: st.maxHp,
     stats: st, skills: Object.assign({}, START_SKILLS),
-    dir: 1, walk: 0, moving: false, invuln: 2.0, flash: 0,
+    dir: 1, walk: 0, moving: false, invuln: 2.0, flash: 0, blink: 0,
     cd: { dagger: 0, blades: 0, bolt: 0, fire: 0, pierce: 0, hitFx: 0 },
     bladeAng: 0, aim: 0, level: 1, xp: 0, need: 6,
   };
@@ -1122,7 +1122,7 @@ function hurtPlayer(dmg, src) {
   const run = G.run, p = run.player;
   if (G.state !== 'playing' || p.invuln > 0 || run.over) return;
   p.hp -= dmg; run.dmgTaken += dmg;
-  p.invuln = 1.1; p.flash = 0.16;
+  p.invuln = 1.1; p.blink = 1.1; p.flash = 0.16;
   addShake(9);
   SFX.play('hurt');
   addText(p.x, p.y - 34, '-' + Math.round(dmg), C.hp, 15);
@@ -1340,6 +1340,7 @@ function updateRun(dt) {
   p.x = clamp(p.x, run.map.T * 1.2, (run.map.W - 1.2) * run.map.T);
   p.y = clamp(p.y, run.map.T * 1.2, (run.map.H - 1.2) * run.map.T);
   if (p.invuln > 0) p.invuln -= dt;
+  if (p.blink > 0) p.blink -= dt;
   if (p.flash > 0) p.flash -= dt;
 
   updateWeapons(dt);
@@ -2213,7 +2214,7 @@ function drawHero(ctx, p, now) {
   const bob = moving ? Math.round(Math.sin(walk * 2) * 0.9) : Math.round(Math.sin(now / 560) * 0.5);
   const flash = p.flash > 0 && ((p.flash * 30) | 0) % 2 === 0;
   const evo = (p.skills && ((p.skills.blades || 0) >= 6 || (p.skills.dagger || 0) >= 6));
-  if (p.invuln > 0 && ((p.invuln * 16) | 0) % 2 === 0 && !dead) return;
+  if (p.blink > 0 && ((p.blink * 16) | 0) % 2 === 0 && !dead) return;
   if (flash) TINT = '#ffffff';
   const CLOAK = '#2b3358', DARKC = '#1d2340', LIGHT = '#414d80', TRIM = '#5b6cc9';
   const EYE = evo ? '#ffe08a' : C.eye;
