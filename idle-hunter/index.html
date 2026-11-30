@@ -1866,16 +1866,21 @@ function drawWorld(ctx, run, cam, now) {
       list.push({ y: (ty + 1) * run.map.T, w: { tx, ty } });
     }
   }
+  for (const pr of run.map.props) {
+    if (FLAT_PROPS[pr.type]) continue;
+    if (offscreen(pr.x, pr.y, cam, 140)) continue;
+    list.push({ y: pr.y + 12, prop: pr });
+  }
   for (const e of run.enemies) if (!offscreen(e.x, e.y, cam, 140)) list.push({ y: e.y, e });
   if (!offscreen(run.player.x, run.player.y, cam, 120)) list.push({ y: run.player.y, player: true });
   list.sort((a, b) => a.y - b.y);
   for (const it of list) {
     if (it.w) drawWallTile(ctx, run, it.w.tx, it.w.ty, now);
+    else if (it.prop) drawProp(ctx, it.prop, now);
     else if (it.player) drawHero(ctx, run.player, now);
     else drawEnemy(ctx, it.e, now);
   }
   drawBlades(ctx, run.player, now);
-  drawProps(ctx, run, tx0, tx1, ty0, ty1, now, 'over');
   drawBullets(ctx, run, now);
   drawHazards(ctx, run, now);
   drawParts(ctx, run);
@@ -2042,13 +2047,12 @@ function drawWallTile(ctx, run, tx, ty, now) {
   if (isW(tx + 1, ty) !== 1) px(ctx, x + T - 3, y - lift, 3, T + lift, 'rgba(6,7,16,0.28)');
 }
 
+const FLAT_PROPS = { crack: 1, rubble: 1, mushroom: 1, bone: 1, skull: 1 };
 function drawProps(ctx, run, tx0, tx1, ty0, ty1, now, pass) {
   const cam = G.cam;
   for (const p of run.map.props) {
     if (offscreen(p.x, p.y, cam, 130)) continue;
-    const big = (p.type === 'torch' || p.type === 'crystal');
-    if (pass === 'under' && !big) drawProp(ctx, p, now);
-    if (pass === 'over' && big) drawProp(ctx, p, now);
+    if (pass === 'under' && FLAT_PROPS[p.type]) drawProp(ctx, p, now);
   }
 }
 function drawProp(ctx, p, now) {
