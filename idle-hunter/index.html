@@ -522,7 +522,7 @@ function hash2(x, y) {
 const CFG = {
   T: 44, MW: 58, MH: 58,
   baseSpeed: 190,
-  baseHp: 110,
+  baseHp: 120,
   playerR: 14,
   maxEnemies: 165,
   bossTimes: [100, 220, 340, 460],
@@ -986,10 +986,10 @@ function moveEnt(map, e, dx, dy, r) {
 
 /* ---------------- 적 정의 ---------------- */
 const EN = {
-  slime: { hp: 24, spd: 50, r: 16, dmg: 6, xp: 3, gold: 2, w: 15, h: 13 },
-  skeleton: { hp: 40, spd: 62, r: 15, dmg: 8, xp: 4, gold: 3, w: 14, h: 19 },
-  bat: { hp: 18, spd: 108, r: 12, dmg: 6, xp: 3, gold: 2, w: 16, h: 11 },
-  charger: { hp: 130, spd: 58, r: 21, dmg: 15, xp: 9, gold: 10, w: 17, h: 21, elite: true },
+  slime: { hp: 24, spd: 50, r: 16, dmg: 5, xp: 3, gold: 2, w: 15, h: 13 },
+  skeleton: { hp: 40, spd: 62, r: 15, dmg: 7, xp: 4, gold: 3, w: 14, h: 19 },
+  bat: { hp: 18, spd: 108, r: 12, dmg: 5, xp: 3, gold: 2, w: 16, h: 11 },
+  charger: { hp: 130, spd: 58, r: 21, dmg: 13, xp: 9, gold: 10, w: 17, h: 21, elite: true },
   mage: { hp: 58, spd: 42, r: 15, dmg: 0, xp: 5, gold: 6, w: 14, h: 19, ranged: true },
 };
 
@@ -1079,7 +1079,7 @@ function killEnemy(e, opts) {
   const xp = Math.max(1, Math.round((e.xp || 1) * 1.35));
   dropGem(e.x, e.y, xp);
   if (Math.random() < (isB ? 1 : 0.34)) dropCoin(e.x + rnd(-8, 8), e.y + rnd(-8, 8), e.gold || 1);
-  if (!isB && Math.random() < 0.028) dropItem(e.x, e.y, 'potion');
+  if (!isB && Math.random() < 0.045) dropItem(e.x, e.y, 'potion');
   if (!isB && Math.random() < 0.013) dropItem(e.x, e.y, 'magnet');
   burst(e.x, e.y - 8, isB ? 60 : 10, e.type === 'slime' ? C.slime : '#cfc8ff', isB ? 320 : 160, isB ? 0.9 : 0.45, isB ? 4 : 2.4);
   if (isB) {
@@ -1615,7 +1615,7 @@ function updateEnemies(dt) {
       e.dir = dx < 0 ? -1 : 1;
       e.shootT = (e.shootT || 1.6) - dt;
       if (e.shootT <= 0 && d < 420) {
-        spawnEBullet(e.x, e.y - 10, a, 200, 10, 6);
+        spawnEBullet(e.x, e.y - 10, a, 200, 8, 6);
         e.shootT = 2.2 + Math.random() * 0.8;
         SFX.play('bolt');
       }
@@ -2684,28 +2684,28 @@ function drawStick(ctx) {
   const ox = s.ox, oy = s.oy;
   ctx.globalAlpha = 0.30;
   ctx.fillStyle = '#0c1024';
-  ctx.beginPath(); ctx.arc(ox, oy, 56, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(ox, oy, 50, 0, TAU); ctx.fill();
   ctx.globalAlpha = 0.85;
   ctx.strokeStyle = 'rgba(140,180,255,0.55)'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(ox, oy, 56, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ox, oy, 50, 0, TAU); ctx.stroke();
   ctx.strokeStyle = 'rgba(140,180,255,0.22)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(ox, oy, 34, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ox, oy, 30, 0, TAU); ctx.stroke();
   // 방향 화살표
   ctx.globalAlpha = 0.8;
   ctx.strokeStyle = '#7ff3ff'; ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(ox + s.dx * 44, oy + s.dy * 44);
-  ctx.lineTo(ox + s.dx * 30, oy + s.dy * 30);
+  ctx.moveTo(ox + s.dx * 40, oy + s.dy * 40);
+  ctx.lineTo(ox + s.dx * 27, oy + s.dy * 27);
   ctx.stroke();
   // 노브
-  const kx = ox + s.dx * 40, ky = oy + s.dy * 40;
+  const kx = ox + s.dx * 36, ky = oy + s.dy * 36;
   ctx.globalAlpha = 0.95;
-  const kg = ctx.createRadialGradient(kx, ky - 6, 2, kx, ky, 24);
+  const kg = ctx.createRadialGradient(kx, ky - 5, 2, kx, ky, 21);
   kg.addColorStop(0, '#d8f4ff'); kg.addColorStop(1, '#4c8bd8');
   ctx.fillStyle = kg;
-  ctx.beginPath(); ctx.arc(kx, ky, 23, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(kx, ky, 20, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(kx, ky, 23, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(kx, ky, 20, 0, TAU); ctx.stroke();
   ctx.restore();
 }
 
