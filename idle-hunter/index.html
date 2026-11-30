@@ -874,8 +874,8 @@ function genMap(seed) {
 
   // 방/벽 덩어리
   const blobs = [];
-  for (let i = 0; i < 30; i++) {
-    const bw = 2 + Math.floor(rng() * 4), bh = 2 + Math.floor(rng() * 4);
+  for (let i = 0; i < 24; i++) {
+    const bw = 2 + Math.floor(rng() * 3), bh = 2 + Math.floor(rng() * 3);
     const bx = 3 + Math.floor(rng() * (W - 6 - bw));
     const by = 3 + Math.floor(rng() * (H - 6 - bh));
     if (Math.abs(bx + bw / 2 - cx) < 4.5 && Math.abs(by + bh / 2 - cy) < 4.5) continue;
@@ -984,13 +984,24 @@ function moveEnt(map, e, dx, dy, r) {
   return false;
 }
 
+function steerMove(map, e, tx, ty, spd, dt) {
+  const base = Math.atan2(ty - e.y, tx - e.x);
+  const offs = [0, 0.45, -0.45, 0.95, -0.95, 1.55, -1.55, 2.2, -2.2];
+  for (let i = 0; i < offs.length; i++) {
+    const a = base + offs[i];
+    const dx = Math.cos(a) * spd * dt, dy = Math.sin(a) * spd * dt;
+    if (!hitsWall(map, e.x + dx * 1.4, e.y + dy * 1.4, e.r)) { e.x += dx; e.y += dy; return true; }
+  }
+  return false;
+}
+
 /* ---------------- 적 정의 ---------------- */
 const EN = {
-  slime: { hp: 24, spd: 50, r: 16, dmg: 5, xp: 3, gold: 2, w: 15, h: 13 },
-  skeleton: { hp: 40, spd: 62, r: 15, dmg: 7, xp: 4, gold: 3, w: 14, h: 19 },
-  bat: { hp: 18, spd: 108, r: 12, dmg: 5, xp: 3, gold: 2, w: 16, h: 11 },
-  charger: { hp: 130, spd: 58, r: 21, dmg: 13, xp: 9, gold: 10, w: 17, h: 21, elite: true },
-  mage: { hp: 58, spd: 42, r: 15, dmg: 0, xp: 5, gold: 6, w: 14, h: 19, ranged: true },
+  slime: { hp: 24, spd: 58, r: 16, dmg: 5, xp: 3, gold: 2, w: 15, h: 13 },
+  skeleton: { hp: 40, spd: 72, r: 15, dmg: 7, xp: 4, gold: 3, w: 14, h: 19 },
+  bat: { hp: 18, spd: 118, r: 12, dmg: 5, xp: 3, gold: 2, w: 16, h: 11 },
+  charger: { hp: 130, spd: 64, r: 21, dmg: 13, xp: 9, gold: 10, w: 17, h: 21, elite: true },
+  mage: { hp: 58, spd: 48, r: 15, dmg: 0, xp: 5, gold: 6, w: 14, h: 19, ranged: true },
 };
 
 function chooseType(t) {
@@ -1079,7 +1090,7 @@ function killEnemy(e, opts) {
   const xp = Math.max(1, Math.round((e.xp || 1) * 1.35));
   dropGem(e.x, e.y, xp);
   if (Math.random() < (isB ? 1 : 0.34)) dropCoin(e.x + rnd(-8, 8), e.y + rnd(-8, 8), e.gold || 1);
-  if (!isB && Math.random() < 0.045) dropItem(e.x, e.y, 'potion');
+  if (!isB && Math.random() < 0.06) dropItem(e.x, e.y, 'potion');
   if (!isB && Math.random() < 0.013) dropItem(e.x, e.y, 'magnet');
   burst(e.x, e.y - 8, isB ? 60 : 10, e.type === 'slime' ? C.slime : '#cfc8ff', isB ? 320 : 160, isB ? 0.9 : 0.45, isB ? 4 : 2.4);
   if (isB) {
@@ -1109,7 +1120,7 @@ function hurtPlayer(dmg, src) {
   const run = G.run, p = run.player;
   if (G.state !== 'playing' || p.invuln > 0 || run.over) return;
   p.hp -= dmg; run.dmgTaken += dmg;
-  p.invuln = 0.85; p.flash = 0.16;
+  p.invuln = 1.1; p.flash = 0.16;
   addShake(9);
   SFX.play('hurt');
   addText(p.x, p.y - 34, '-' + Math.round(dmg), C.hp, 15);
@@ -1266,11 +1277,11 @@ function updateSpawner(dt) {
   run.spawnT -= dt;
   if (run.spawnT <= 0 && run.enemies.length < CFG.maxEnemies) {
     const t = run.t;
-    const n = Math.min(3, 1 + Math.floor(t / 90)) + (Math.random() < 0.2 ? 1 : 0);
+    const n = Math.min(4, 1 + Math.floor(t / 60)) + (Math.random() < 0.25 ? 1 : 0);
     for (let i = 0; i < n && run.enemies.length < CFG.maxEnemies; i++) {
       spawnEnemy(chooseType(t));
     }
-    run.spawnT = Math.max(0.50, 1.45 - t * 0.0017);
+    run.spawnT = Math.max(0.42, 1.15 - t * 0.0016);
   }
   // 보스 일정
   if (run.bossIdx < CFG.bossTimes.length && run.t >= CFG.bossTimes[run.bossIdx] && !run.boss) {
@@ -1582,16 +1593,13 @@ function updateEnemies(dt) {
     if (e.isBoss) { updateBoss(e, dt); }
     else if (e.type === 'bat') {
       const wob = Math.sin(e.t * 8 + e.walk) * 0.6;
-      const a = Math.atan2(dy, dx) + wob;
-      e.x += Math.cos(a) * e.spd * dt; e.y += Math.sin(a) * e.spd * dt;
-      if (hitsWall(map, e.x, e.y, e.r)) { e.x -= Math.cos(a) * e.spd * dt; e.y -= Math.sin(a) * e.spd * dt; }
+      steerMove(map, e, p.x + Math.cos(wob) * 60, p.y + Math.sin(wob) * 60, e.spd, dt) || (e.x += 0);
       e.dir = dx < 0 ? -1 : 1;
       if (d < e.r + p.r) hurtPlayer(e.dmg, e);
     } else if (e.type === 'charger') {
       e.state = e.state || 'walk';
       if (e.state === 'walk') {
-        const a = Math.atan2(dy, dx);
-        moveEnt(map, e, Math.cos(a) * e.spd * dt, Math.sin(a) * e.spd * dt, e.r);
+        steerMove(map, e, p.x, p.y, e.spd, dt);
         e.dir = dx < 0 ? -1 : 1;
         e.chargeT = (e.chargeT || 2.2) - dt;
         if (d < 300 && e.chargeT <= 0) { e.state = 'tele'; e.st = 0.7; e.aima = a; e.chargeT = 3.2; }
@@ -1610,8 +1618,8 @@ function updateEnemies(dt) {
       // 거리 유지 + 원거리 공격
       const want = 230;
       const a = Math.atan2(dy, dx);
-      if (d > want + 30) moveEnt(map, e, Math.cos(a) * e.spd * dt, Math.sin(a) * e.spd * dt, e.r);
-      else if (d < want - 40) moveEnt(map, e, -Math.cos(a) * e.spd * dt, -Math.sin(a) * e.spd * dt, e.r);
+      if (d > want + 30) steerMove(map, e, p.x, p.y, e.spd, dt);
+      else if (d < want - 40) steerMove(map, e, e.x - Math.cos(a) * 80, e.y - Math.sin(a) * 80, e.spd, dt);
       e.dir = dx < 0 ? -1 : 1;
       e.shootT = (e.shootT || 1.6) - dt;
       if (e.shootT <= 0 && d < 420) {
@@ -1620,10 +1628,16 @@ function updateEnemies(dt) {
         SFX.play('bolt');
       }
     } else {
-      // 슬라임 / 스켈레톤: 추적
-      const a = Math.atan2(dy, dx);
-      const wob = e.type === 'slime' ? Math.sin(e.t * 3) * 0.12 : 0;
-      moveEnt(map, e, Math.cos(a + wob) * e.spd * dt, Math.sin(a + wob) * e.spd * dt, e.r);
+      // 슬라임 / 스켈레톤: 추적 (벽 회피)
+      const wob = e.type === 'slime' ? Math.sin(e.t * 3) * 0.15 : 0;
+      const a = Math.atan2(dy, dx) + wob;
+      const tx2 = e.x + Math.cos(a) * 40, ty2 = e.y + Math.sin(a) * 40;
+      const ok = steerMove(map, e, tx2, ty2, e.spd, dt);
+      if (!ok) { e.stuckT = (e.stuckT || 0) + dt; } else e.stuckT = 0;
+      if (e.stuckT > 2.5 && d > 420) {
+        const sp = spawnPos();
+        e.x = sp.x; e.y = sp.y; e.stuckT = 0;
+      }
       e.dir = dx < 0 ? -1 : 1;
       e.walk += dt * (e.type === 'slime' ? 4 : 6);
       if (d < e.r + p.r) hurtPlayer(e.dmg, e);
@@ -3155,6 +3169,7 @@ function chooseCard(id) {
   const before = p.maxHp;
   recalcPlayer();
   if (p.maxHp > before) p.hp += (p.maxHp - before);
+  p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.08);
   if (lv === 5) SFX.play('evolve'); else SFX.play('buy');
   addText(p.x, p.y - 50, sk.name + ' ' + (lv === 5 ? '각성!' : 'Lv.' + p.skills[id]), lv === 5 ? '#ffe08a' : '#bdf7ff', 14);
   lastSkillKey = '';
