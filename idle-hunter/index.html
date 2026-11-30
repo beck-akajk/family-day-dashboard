@@ -141,6 +141,21 @@ b{font-weight:800}
 .advRow:last-child{border-bottom:0}
 .advRow b{color:#e6ecff;font-size:13px}
 .advRow.clear b{color:var(--gold)}
+.bossStrip{display:flex;gap:6px;margin-top:12px}
+.bossChip{flex:1;padding:8px 4px;border-radius:11px;text-align:center;font-size:10px;font-weight:800;
+  background:rgba(16,20,36,.72);border:1px solid var(--line);color:#6f7aa2;line-height:1.35}
+.bossChip b{display:block;font-size:14px;margin-bottom:2px;filter:grayscale(1) opacity(.5)}
+.bossChip.done{border-color:rgba(255,201,77,.45);color:#ffe08a;background:rgba(58,42,20,.72)}
+.bossChip.done b{filter:none}
+.bossChip.now{border-color:rgba(200,107,255,.5);color:#e6c8ff;background:rgba(46,28,70,.8);animation:nowPulse 1.6s infinite}
+.bossChip.now b{filter:none}
+@keyframes nowPulse{50%{box-shadow:0 0 14px rgba(200,107,255,.45)}}
+.recentBox{margin-top:10px}
+.recentHead{font-size:11px;font-weight:800;color:#7b86ae;margin:0 2px 6px}
+.recentRow{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:11px;font-size:11.5px;
+  background:rgba(16,20,36,.6);border:1px solid rgba(124,152,224,.12);margin-bottom:5px;color:#9aa5c8}
+.recentRow b{color:#e6ecff;font-weight:800}
+.recentRow .tagc{margin-left:auto;font-size:10px;font-weight:900;color:var(--gold)}
 .tip{font-size:11.5px;line-height:1.65;color:#6f7aa2;text-align:center;margin:16px 4px 8px}
 .tip b{color:#9fb0dd}
 
@@ -400,6 +415,8 @@ h2.clearT{color:#ffe08a;text-shadow:0 0 22px rgba(255,201,77,.6)}
           <span class="enterSub">보스 4마리를 베면 던전 정복</span>
         </button>
         <div class="advStats" id="advStats"></div>
+        <div class="bossStrip" id="bossStrip"></div>
+        <div class="recentBox" id="recentBox"></div>
         <p class="tip">화면을 <b>드래그</b>하면 그 자리에 조이스틱이 생깁니다.<br>공격은 자동 — 이동과 회피에 집중하세요.</p>
       </section>
       <section id="tabGrow" class="tab">
@@ -632,7 +649,7 @@ const DEFAULT_SAVE = {
   best: { time: 0, kills: 0, stage: 1, clear: false },
   up: { dmg: 0, hp: 0, spd: 0, mag: 0, gold: 0 },
   items: [], eq: { weapon: null, armor: null, relic: null },
-  sound: true, runs: 0, kills: 0, uid: 1,
+  sound: true, runs: 0, kills: 0, uid: 1, lastRuns: [],
 };
 let SAVE = loadSave();
 
@@ -2357,55 +2374,62 @@ function drawEnemy(ctx, e, now) {
 function drawBoss(ctx, e, now) {
   const u = 4, x = e.x, y = e.y, t = now / 1000;
   const B = (gx, gy, gw, gh, col) => px(ctx, x + (gx - 12) * u, y + (gy - 36) * u, gw * u, gh * u, col);
-  ell(ctx, x, y + 4, 52, 15, 'rgba(0,0,0,0.48)');
-  // 망토(뒤)
-  B(3, 12, 18, 25, '#2a1740');
-  B(2, 30, 20, 5, '#231336');
-  for (let i = 0; i < 5; i++) B(3 + i * 4, 34, 2, 2, '#1b0e2a');
-  // 몸통 로브
-  B(6, 13, 12, 20, '#3d2358');
-  B(6, 13, 12, 3, '#553372');
-  B(4, 30, 16, 6, '#331d4a');
-  // 어깨 갑주
-  B(1, 11, 6, 7, '#5a3a78');
-  B(17, 11, 6, 7, '#5a3a78');
-  B(1, 11, 6, 2, '#7a55a0');
-  B(17, 11, 6, 2, '#7a55a0');
-  B(0, 9, 2, 4, '#c9a24a'); B(22, 9, 2, 4, '#c9a24a');
-  // 팔
-  B(3, 18, 4, 12, '#482a63');
-  B(17, 18, 4, 12, '#482a63');
-  B(2, 29, 5, 4, '#6b4a86');
-  B(17, 29, 5, 4, '#6b4a86');
+  const OUT = '#180c26';
+  ell(ctx, x, y + 4, 54, 15, 'rgba(0,0,0,0.5)');
+  // 망토 실루엣
+  B(3, 12, 18, 22, OUT);
+  B(4, 12, 16, 21, '#2a1740');
+  B(2, 30, 20, 6, OUT);
+  B(3, 30, 18, 5, '#241435');
+  for (let i = 0; i < 5; i++) { B(3 + i * 4, 35, 2, 2, OUT); B(3 + i * 4, 33, 3, 2, '#2a1740'); }
+  // 몸통 (아래로 퍼지는 로브)
+  B(7, 13, 10, 8, '#3d2358');
+  B(6, 21, 12, 7, '#3a2154');
+  B(5, 28, 14, 7, '#361e4e');
+  B(6, 13, 1, 22, '#4d2c6c');
+  B(17, 13, 1, 22, '#2c1840');
+  // 벨트 + 해골 버클
+  B(6, 25, 12, 2, '#5c3f2a');
+  B(11, 24, 3, 4, '#d9cba8');
+  B(12, 25, 1, 1, '#2a1a12');
+  // 어깨 갑주(가시)
+  B(1, 11, 6, 7, OUT); B(1, 11, 5, 6, '#5a3a78');
+  B(17, 11, 6, 7, OUT); B(18, 11, 5, 6, '#5a3a78');
+  B(1, 11, 5, 2, '#7a55a0'); B(18, 11, 5, 2, '#7a55a0');
+  B(2, 8, 2, 3, '#c9a24a'); B(20, 8, 2, 3, '#c9a24a');
+  B(4, 7, 2, 2, '#e8c46a'); B(18, 7, 2, 2, '#e8c46a');
+  // 팔 + 발톱
+  B(2, 18, 5, 10, OUT); B(3, 18, 4, 9, '#482a63');
+  B(17, 18, 5, 10, OUT); B(17, 18, 4, 9, '#482a63');
+  B(2, 27, 5, 4, '#6b4a86'); B(17, 27, 5, 4, '#6b4a86');
+  for (let i = 0; i < 3; i++) { B(2 + i * 1.6, 31, 1, 2, '#cbb6e0'); B(17 + i * 1.6, 31, 1, 2, '#cbb6e0'); }
   // 가슴 코어
   const gl = 0.55 + Math.sin(t * 4) * 0.35;
-  B(9, 17, 6, 7, '#6b2f96');
-  B(10, 18, 4, 5, 'rgba(226,150,255,1)');
-  B(11, 19, 2, 3, '#ffffff');
-  ctx.globalAlpha = gl * 0.35;
-  ell(ctx, x, y - 18 * u, 34, 30, '#c86bff');
+  B(9, 16, 6, 7, '#6b2f96');
+  B(10, 17, 4, 5, '#d98bff');
+  B(11, 18, 2, 3, '#ffffff');
+  ctx.globalAlpha = gl * 0.3;
+  ell(ctx, x, y - 19 * u, 36, 32, '#c86bff');
   ctx.globalAlpha = 1;
   // 머리
-  B(7, 3, 10, 11, '#33204a');
-  B(7, 3, 10, 2, '#4a2f66');
-  B(8, 6, 8, 6, '#140b20');
-  // 눈
+  B(7, 3, 10, 11, OUT);
+  B(7, 3, 9, 10, '#33204a');
+  B(7, 3, 9, 2, '#4a2f66');
+  B(8, 6, 8, 6, '#120a1c');
   B(9, 7, 2, 2, '#ff3d5e');
   B(13, 7, 2, 2, '#ff3d5e');
   B(9, 7, 1, 1, '#ffd0d8');
   B(13, 7, 1, 1, '#ffd0d8');
-  // 이빨
   B(10, 10, 1, 1, '#d9cfe8'); B(12, 10, 1, 1, '#d9cfe8'); B(14, 10, 1, 1, '#d9cfe8');
+  B(9, 11, 6, 1, '#0d0716');
   // 왕관
   B(7, 1, 10, 2, '#c9a24a');
-  for (let i = 0; i < 5; i++) {
-    B(7 + i * 2, -2 - (i % 2), 1, 3, '#e8c46a');
-  }
+  for (let i = 0; i < 5; i++) B(7 + i * 2, -2 - (i % 2), 1, 3, '#e8c46a');
   B(11, 0, 2, 2, '#ffe08a');
-  // 어둠 오라
-  ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(t * 3) * 0.12;
+  // 오라
+  ctx.save(); ctx.globalAlpha = 0.32 + Math.sin(t * 3) * 0.12;
   ctx.strokeStyle = '#c86bff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(x, y, 56, 17, 0, 0, TAU); ctx.stroke(); ctx.restore();
+  ctx.beginPath(); ctx.ellipse(x, y, 58, 17, 0, 0, TAU); ctx.stroke(); ctx.restore();
   // 텔레그래프
   if (e.state === 'tele') {
     if (e.next === 'dash') {
@@ -2418,7 +2442,7 @@ function drawBoss(ctx, e, now) {
       ctx.save(); ctx.globalAlpha = 0.22 + Math.sin(now / 45) * 0.12;
       ctx.strokeStyle = '#c86bff'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(x, y - 40, 72 + Math.sin(now / 70) * 8, 0, TAU); ctx.stroke(); ctx.restore();
-    } else if (e.next === 'slam' || e.next === 'summon') {
+    } else {
       ctx.save(); ctx.globalAlpha = 0.4 + Math.sin(now / 60) * 0.2;
       ctx.strokeStyle = '#ffd75e'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(x, y - 30, 44, 0, TAU); ctx.stroke(); ctx.restore();
@@ -2791,10 +2815,31 @@ function refreshLobby() {
     '<div class="advRow"><span>최다 처치</span><b>' + fmtNum(SAVE.best.kills) + ' 마리</b></div>' +
     '<div class="advRow"><span>도달 보스</span><b>' + Math.max(0, SAVE.best.stage) + ' / 4</b></div>' +
     (SAVE.best.clear ? '<div class="advRow clear"><span>던전 정복</span><b>완료 ⭐</b></div>' : '');
+  renderBossStrip();
+  renderRecent();
   renderUpList();
   renderGear();
   drawLobbyHero();
   syncSound();
+}
+function renderBossStrip() {
+  const box = el('bossStrip'); if (!box) return;
+  const cleared = !!SAVE.best.clear;
+  const beaten = cleared ? 4 : Math.max(0, (SAVE.best.stage || 1) - 1);
+  box.innerHTML = CFG.bossNames.map((n, i) => {
+    let cls = 'bossChip';
+    if (i < beaten) cls += ' done';
+    else if (i === beaten) cls += ' now';
+    return '<div class="' + cls + '"><b>' + (i < beaten ? '✔' : i === beaten ? '⚔' : '🔒') + '</b>' + n + '</div>';
+  }).join('');
+}
+function renderRecent() {
+  const box = el('recentBox'); if (!box) return;
+  const runs = (SAVE.lastRuns || []).slice(-3).reverse();
+  if (!runs.length) { box.innerHTML = '<div class="recentHead">최근 기록</div><div class="recentRow">아직 도전 기록이 없습니다. 첫 던전에 들어가 보세요.</div>'; return; }
+  box.innerHTML = '<div class="recentHead">최근 기록</div>' + runs.map((r) =>
+    '<div class="recentRow"><span>생존 <b>' + fmtTime(r.t) + '</b></span><span>' + fmtNum(r.k) + '킬</span><span>Lv.' + r.lv + '</span>' +
+    '<span class="tagc">' + (r.clear ? '정복 ⭐' : '+' + fmtNum(r.g) + '🪙') + '</span></div>').join('');
 }
 function setTab(name) {
   $$('.tabBtn').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
@@ -3169,6 +3214,7 @@ function awardRun() {
   SAVE.best.stage = Math.max(SAVE.best.stage, Math.min(4, run.bossIdx + (run.cleared ? 0 : 1)));
   if (run.cleared) SAVE.best.clear = true;
   SAVE.runs++; SAVE.kills += run.kills;
+  SAVE.lastRuns = (SAVE.lastRuns || []).concat([{ t: Math.floor(run.t), k: run.kills, lv: run.player.level, g: Math.floor(run.gold * mult), clear: !!run.cleared }]).slice(-6);
   saveNow();
 }
 function showResult(cleared) {
