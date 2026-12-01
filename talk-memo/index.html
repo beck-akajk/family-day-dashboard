@@ -428,7 +428,7 @@ function save(){
 
 /* ---------------- 날짜 유틸 ---------------- */
 const WD = ['일','월','화','수','목','금','토'];
-const p2 = n => String(n).padStart(2,'0');
+function p2(n){ return String(n).padStart(2,'0'); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
 function ymd(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
 function parseYmd(s){ if(!s) return null; const [y,m,d]=String(s).slice(0,10).split('-').map(Number); if(!y||!m||!d) return null; return new Date(y,m-1,d); }
