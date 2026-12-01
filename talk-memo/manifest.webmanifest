@@ -1,6 +1,6 @@
 {
-  "name": "BECK 데일리 · 톡메모 일정·메모",
-  "short_name": "BECK 데일리",
+  "name": "BECK In the day · 톡메모 일정·메모",
+  "short_name": "BECK In the day",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
