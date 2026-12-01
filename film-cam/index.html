@@ -1136,8 +1136,6 @@ function unlockPro(){
   if(pendingPreset){
     var id = pendingPreset;
     pendingPreset = null;
-    if(state.cat !== "all" && BY_ID[id].cat !== state.cat) state.cat = "all";
-    buildFilmList();
     selectPreset(id);
     var el = document.querySelector('.film[data-id="' + id + '"]');
     if(el) el.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"});
@@ -1147,8 +1145,12 @@ $("#btnTrial").addEventListener("click", unlockPro);
 $("#proBtn").addEventListener("click", function(){
   if(state.pro){
     state.pro = false;
-    if(!BY_ID[state.presetId].free) selectPreset("gold");
     syncUI();
+    if(!BY_ID[state.presetId].free){
+      state.cat = "all";
+      buildFilmList();
+      selectPreset("gold");
+    }
     toast("PRO 체험을 종료했어요");
   } else {
     openPaywall();
