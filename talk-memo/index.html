@@ -605,7 +605,7 @@ function latestBriefing(){
 function renderPaper(){
   const host = document.getElementById('paperHost');
   const sel = state.ui.sel;
-  const evs = state.paper.filter(p=>p.date===sel)
+  const evs = state.paper.filter(p=>p.date===sel && p.event_type!=='단가확인')
     .sort((a,b)=> (a.event_type==='입고예정'?0:1)-(b.event_type==='입고예정'?0:1));
   if(!evs.length){ host.innerHTML=''; return; }
   const open = state.ui.paperOnly || evs.some(e=>e.status==='대기');
@@ -699,9 +699,8 @@ function renderList(){
   const headHTML = state.ui.q
     ? `<div class="dayhead"><h2>검색</h2><span class="cnt">${list.length}건</span></div>`
     : `<div class="dayhead"><h2>${isToday?'오늘':dayLabel(sel).replace('요일','')}</h2>
-        ${isToday?'<span class="todaytag">오늘</span>':''}
         <span class="cnt">${list.length}개</span></div>
-        <div style="font-size:11px;color:#6B7285;margin:-6px 0 10px">${isToday?'':dayLabel(sel)+' · '}${sel}</div>`;
+        <div style="font-size:11px;color:#6B7285;margin:-6px 0 10px">${dayLabel(sel)}${isToday?' · 오늘':''}</div>`;
 
   // 숨긴 완료 항목 수
   const hiddenDone = (!state.ui.done) ? state.tasks.filter(t=>t.done && (state.ui.q ? true : occursOn(t,sel))).length : 0;
