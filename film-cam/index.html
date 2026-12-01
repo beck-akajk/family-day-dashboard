@@ -88,6 +88,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 }
 .frame.showing-before .bbadge{opacity:1}
 .frame.showing-before .fbadge{opacity:0}
+/* 날짜 스탬프 코너와 배지가 겹치지 않게 */
+.frame.date-top .fbadge,.frame.date-top .bbadge{top:auto;bottom:8px}
+.frame.date-br .pcountBadge{right:auto;left:8px}
 .pcountBadge{
   position:absolute;right:8px;bottom:8px;z-index:3;
   font-size:10px;font-weight:800;color:#F6EFE4;background:rgba(12,10,9,.58);
@@ -1053,6 +1056,9 @@ function syncUI(){
   });
   $("#swDate").classList.toggle("on", state.date);
   $("#swDate").setAttribute("aria-checked", state.date ? "true" : "false");
+  var fr = $("#frame");
+  fr.classList.toggle("date-top", state.datePos === "tl" || state.datePos === "tr");
+  fr.classList.toggle("date-br", state.datePos === "br");
   var n = state.photos.length;
   $("#saveLabel").textContent = n > 1 ? ("전체 " + n + "장 일괄 저장") : "저장하기";
 }
