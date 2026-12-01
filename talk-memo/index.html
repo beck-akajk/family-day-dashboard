@@ -31,7 +31,7 @@ body{
 #app{
   width:100%; max-width:520px; min-height:100dvh; background:var(--bg);
   position:relative; display:flex; flex-direction:column;
-  padding-bottom:calc(158px + env(safe-area-inset-bottom));
+  padding-bottom:calc(202px + env(safe-area-inset-bottom));
   box-shadow:0 0 60px rgba(0,0,0,.6);
 }
 @media(max-width:430px){ .brand h1 small{display:none} }
@@ -203,7 +203,16 @@ main{flex:1;padding:0 16px}
 
 /* ---------- composer ---------- */
 .composer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;pointer-events:none}
-.composer .inner{width:100%;max-width:520px;padding:8px 14px 6px;background:linear-gradient(rgba(15,16,20,0),#0F1014 42%);pointer-events:auto}
+.composer .inner{width:100%;max-width:520px;padding:8px 14px 6px;background:linear-gradient(rgba(15,16,20,.55),#0F1014 34%);pointer-events:auto}
+/* 종류 선택(업무·개인·메모) + 추가될 날짜 */
+.qkind{display:flex;align-items:center;gap:8px;padding:0 2px 7px}
+.kseg{display:flex;background:#191C24;border:1px solid #2B303C;border-radius:11px;padding:2px;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.kseg button{height:29px;padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:#8B92A3;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+.kseg button.on{background:#2E3550;color:#D3DCFF;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.kseg button.on[data-kind="메모"]{background:#3A3346;color:#E0D2FF}
+.kseg button.on[data-kind="개인"]{background:#22383A;color:#B6EDDD}
+.qdate{margin-left:auto;font-size:11px;font-weight:700;color:#A9BCFF;background:rgba(91,124,250,.14);border:1px solid rgba(91,124,250,.28);padding:4px 9px;border-radius:999px;white-space:nowrap;letter-spacing:-.2px}
+.qdate.today{color:#8B92A3;background:#1B1E27;border-color:#2A2F3B}
 .qbar{display:flex;align-items:center;gap:8px;background:#191C24;border:1px solid #2B303C;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .qbar .qi{color:#5D6478;display:grid;place-items:center}
 .qbar input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:14px;padding:8px 0}
@@ -220,7 +229,7 @@ main{flex:1;padding:0 16px}
 .tab.on svg{stroke-width:2.1}
 
 /* fab */
-.fab{position:fixed;right:calc(50% - 260px + 18px);bottom:calc(140px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:linear-gradient(150deg,#5B7CFA,#7E6BFF);display:grid;place-items:center;color:#fff;z-index:39;box-shadow:0 10px 26px rgba(91,124,250,.45)}
+.fab{position:fixed;right:calc(50% - 260px + 18px);bottom:calc(184px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:linear-gradient(150deg,#5B7CFA,#7E6BFF);display:grid;place-items:center;color:#fff;z-index:39;box-shadow:0 10px 26px rgba(91,124,250,.45)}
 @media(max-width:520px){.fab{right:16px}}
 .fab svg{width:24px;height:24px;stroke-width:1.8}
 .fab.hide{display:none}
@@ -321,6 +330,14 @@ main{flex:1;padding:0 16px}
   </button>
 
   <div class="composer"><div class="inner">
+    <div class="qkind" id="qkind">
+      <div class="kseg">
+        <button type="button" data-kind="업무">업무</button>
+        <button type="button" data-kind="개인">개인</button>
+        <button type="button" data-kind="메모">메모</button>
+      </div>
+      <span class="qdate" id="qdateHint"></span>
+    </div>
     <form class="qbar" id="qform" autocomplete="off">
       <span class="qi"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 1 2.6 5.9" stroke-linecap="round"/><path d="M4 17v-4h4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <input id="qinput" placeholder="내일 9시 회의 · 12/3~12/5 납기 확인 · 금요일마다 출력 !중요">
@@ -411,7 +428,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const state = {
   tasks: [], briefing: [], paper: [], links: [],
   cfg: { gasUrl:'', summary:false, notify:false },
-  ui: { tab:'all', view:'week', sel: todayStr(), weekStart: null, month: null, star:false, done:false, paperOnly:false, cat:'전체', q:'' }
+  ui: { tab:'all', view:'week', sel: todayStr(), weekStart: null, month: null, star:false, done:false, paperOnly:false, cat:'전체', q:'', quickKind:'업무' }
 };
 let syncState = { mode:'local', last:null, msg:'기기 저장' };
 
@@ -818,7 +835,7 @@ function openEditor(id){
   editingId = id||null;
   const t = id ? state.tasks.find(x=>x.id===id) : null;
   const d = t || {type:'todo', title:'', note:'', category:'업무', start_date:state.ui.sel, end_date:'', repeat:'none', starred:false, done:false, remind_time:''};
-  const cats = ['업무','개인','장비','용지'];
+  const cats = ['업무','개인','장비','용지','메모'];
   const panel = document.getElementById('sheetPanel');
   panel.innerHTML = `
     <div class="grab"></div>
@@ -1042,20 +1059,21 @@ function mdCode(s){
 }
 
 /* ---------------- 빠른 입력 파서 ---------------- */
-function parseQuick(text){
+function parseQuick(text, defDate){
   let s = ' ' + String(text).trim() + ' ';
-  const out = {type:'todo', repeat:'none', starred:false, category:'업무', note:'', remind_time:'', end_date:''};
+  const out = {type:'todo', repeat:'none', starred:false, category:'업무', note:'', remind_time:'', end_date:'', _explicitType:false, _explicitCategory:false};
   const today = todayStr();
+  const fallback = defDate || today;   // 날짜를 말하지 않았을 때 들어갈 날짜(달력에서 고른 날짜)
 
   /* ★ 즐겨찾기 */
   if(/!중요|★/.test(s)){ out.starred = true; s = s.replace(/!중요|★/g,' '); }
   else if(/(^|\s)중요(?=\s|$)/.test(s)){ out.starred = true; s = s.replace(/(^|\s)중요(?=\s|$)/g,' '); }
 
   /* #카테고리 · #메모 */
-  const catm = s.match(/#(업무|개인|장비|용지)/);
-  if(catm){ out.category = catm[1]; s = s.replace(catm[0],' '); }
-  if(/#메모/.test(s)){ out.type = 'memo'; s = s.replace(/#메모/g,' '); }
-  if(/^\s*메모\s+/.test(s)){ out.type = 'memo'; s = s.replace(/^\s*메모\s+/,' '); }
+  const catm = s.match(/#(업무|개인|장비|용지|메모)/);
+  if(catm){ out.category = catm[1]; out._explicitCategory = true; s = s.replace(catm[0],' '); }
+  if(/#메모/.test(s)){ out.type = 'memo'; out._explicitType = true; s = s.replace(/#메모/g,' '); }
+  if(/^\s*메모\s+/.test(s)){ out.type = 'memo'; out._explicitType = true; s = s.replace(/^\s*메모\s+/,' '); }
 
   /* 기간: 12/3~12/5 · 12월 3일~12월 5일 · 12/3부터 12/5까지 */
   const rangeRe = /(\d{1,2})\s*(?:월|[\/.])\s*(\d{1,2})\s*일?\s*(?:~|-|–|부터)\s*(?:(\d{1,2})\s*(?:월|[\/.])\s*)?(\d{1,2})\s*일?\s*(?:까지)?/;
@@ -1135,7 +1153,8 @@ function parseQuick(text){
     .replace(/\s*(에서|에|로|으로|까지|부터)\s*$/,'')
     .trim();
   if(!out.title) out.title = '메모';
-  out.start_date = out.start_date || today;
+  out._explicitDate = !!out.start_date;      // 문장에 날짜를 말했는지
+  out.start_date = out.start_date || fallback;
   if(out.end_date && out.end_date < out.start_date) out.end_date = out.start_date;
   return out;
 }
@@ -1144,6 +1163,31 @@ function yearFor(month){
   let y = now.getFullYear();
   if(month < now.getMonth()+1 - 6) y += 1;   // 6개월 넘게 지난 날짜는 내년으로
   return y;
+}
+/* 입력창 위에서 고른 종류(업무·개인·메모)를 항목에 적용 — 문장에 직접 적은 #카테고리/#메모가 있으면 그게 우선 */
+const QUICK_KINDS = ['업무','개인','메모'];
+function applyQuickKind(p){
+  const k = QUICK_KINDS.indexOf(state.ui.quickKind)>=0 ? state.ui.quickKind : '';
+  if(!k) return p;
+  if(k==='메모'){
+    if(!p._explicitType) p.type = 'memo';
+    if(!p._explicitCategory && p.type==='memo') p.category = '메모';
+  }else{
+    if(!p._explicitType) p.type = 'todo';
+    if(!p._explicitCategory) p.category = k;
+  }
+  return p;
+}
+function updateComposer(){
+  const sel = state.ui.sel || todayStr();
+  document.querySelectorAll('#qkind [data-kind]').forEach(b=>{
+    b.classList.toggle('on', b.dataset.kind === state.ui.quickKind);
+  });
+  const hint = document.getElementById('qdateHint');
+  if(!hint) return;
+  const isToday = sel === todayStr();
+  hint.textContent = (isToday?'오늘 ':'') + mdSlash(sel) + '(' + WD[dow(sel)] + ')에 추가';
+  hint.classList.toggle('today', isToday);
 }
 
 /* ---------------- 동기화 (JSONP 읽기 / no-cors 쓰기) ---------------- */
@@ -1286,6 +1330,7 @@ function renderAll(){
   });
   document.getElementById('catLabel').textContent = state.ui.cat;
   document.getElementById('btnSpark').classList.toggle('on', state.ui.tab==='brief');
+  updateComposer();
 }
 
 /* ---------------- 이벤트 바인딩 ---------------- */
@@ -1315,25 +1360,39 @@ document.getElementById('btnGear').onclick = openSettings;
 document.getElementById('btnCat').onclick = openCategoryPicker;
 document.getElementById('fabToday').onclick = ()=>{ state.ui.sel = todayStr(); state.ui.weekStart = startOfWeekSun(state.ui.sel); state.ui.month=state.ui.sel.slice(0,7); save(); renderAll(); toast('오늘로 왔어요'); };
 document.getElementById('scrim').onclick = closeSheet;
+document.querySelectorAll('#qkind [data-kind]').forEach(b=>b.onclick=()=>{
+  state.ui.quickKind = b.dataset.kind;
+  save(); updateComposer();
+});
 document.getElementById('qform').onsubmit = e=>{
   e.preventDefault();
   const el = document.getElementById('qinput');
   const txt = el.value.trim();
   if(!txt) return;
-  const p = parseQuick(txt);
+  const p = parseQuick(txt, state.ui.sel);
+  applyQuickKind(p);
   p.source = 'app';
   upsertTask(p);
   el.value = '';
   el.blur();
   if(state.ui.q){ state.ui.q=''; document.getElementById('searchInput').value=''; renderAll(); }
-  const bits = [md(p.start_date) + (p.end_date?'~'+md(p.end_date):'')];
+  // 문장에 날짜를 직접 말했으면 그 날짜로 화면을 옮겨 결과를 바로 보여준다
+  if(p._explicitDate && p.start_date && p.start_date !== state.ui.sel){
+    state.ui.sel = p.start_date;
+    state.ui.weekStart = startOfWeekSun(p.start_date);
+    state.ui.month = p.start_date.slice(0,7);
+    save(); renderAll();
+  }
+  const bits = [mdSlash(p.start_date) + '(' + WD[dow(p.start_date)] + ')'];
+  if(p.end_date) bits.push('~' + mdSlash(p.end_date));
+  bits.push(p.type==='memo' ? ('메모' + (p.category && p.category!=='메모' ? ' · '+p.category : '')) : p.category);
   if(p.remind_time) bits.push('알림 '+p.remind_time);
   if(p.repeat!=='none') bits.push(REPEAT_LABEL[p.repeat]);
   if(p.starred) bits.push('★');
   toast('추가 · ' + p.title + ' (' + bits.join(' · ') + ')');
 };
 function openCategoryPicker(){
-  const cats = ['전체','업무','개인','장비','용지'];
+  const cats = ['전체','업무','개인','장비','용지','메모'];
   const panel = document.getElementById('sheetPanel');
   panel.innerHTML = `<div class="grab"></div><h3>카테고리<button class="x" data-close>✕</button></h3>
     <div class="chips" style="gap:8px">${cats.map(c=>`<button class="chip ${state.ui.cat===c?'on':''}" data-c="${c}" style="height:38px;padding:0 16px">${c}</button>`).join('')}</div>
@@ -1348,7 +1407,10 @@ function openCategoryPicker(){
 
 /* ---------------- 시작 ---------------- */
 load();
+if(QUICK_KINDS.indexOf(state.ui.quickKind)<0) state.ui.quickKind = '업무';
 state.ui.sel = state.ui.sel || todayStr();
+// 앱을 다시 열었는데 지난 날짜가 골라져 있으면 오늘로 되돌린다(지난 날짜로 잘못 추가되는 걸 막기 위해)
+if(state.ui.sel < todayStr()){ state.ui.sel = todayStr(); state.ui.weekStart = startOfWeekSun(state.ui.sel); state.ui.month = state.ui.sel.slice(0,7); }
 if(!state.tasks.length) state.tasks = clone(SEED.tasks);
 renderAll();
 setInterval(checkReminders, 30000);
