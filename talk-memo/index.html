@@ -53,11 +53,11 @@ input,select,textarea{font:inherit;color:inherit}
 .searchbox input::placeholder{color:var(--mut2)}
 
 /* ---------- filters ---------- */
-.filters{display:flex;align-items:center;gap:7px;padding:12px 0 6px;overflow-x:auto}
-.pill{flex:none;height:33px;padding:0 12px;border-radius:999px;background:#20232C;border:1px solid #2C303B;color:#C7CCD8;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.filters{display:flex;align-items:center;gap:6px;padding:12px 0 6px;overflow-x:auto}
+.pill{flex:none;height:33px;padding:0 10px;border-radius:999px;background:#20232C;border:1px solid #2C303B;color:#C7CCD8;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;transition:.15s}
 .pill.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 12px rgba(91,124,250,.35)}
 .pill.ghost{background:transparent;border-color:transparent;color:var(--mut);font-weight:600;padding:0 6px}
-.catbtn{margin-left:auto;flex:none;color:var(--mut);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:2px;padding:0 2px 0 6px;white-space:nowrap}
+.catbtn{margin-left:auto;flex:none;color:var(--mut);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:2px;padding:0 2px 0 4px;white-space:nowrap}
 .catbtn b{color:var(--blue2);font-weight:700}
 
 /* ---------- calendar ---------- */
@@ -700,7 +700,7 @@ function renderList(){
     ? `<div class="dayhead"><h2>검색</h2><span class="cnt">${list.length}건</span></div>`
     : `<div class="dayhead"><h2>${isToday?'오늘':(parseYmd(sel).getMonth()+1)+'월 '+parseYmd(sel).getDate()+'일'}</h2>
         <span class="cnt">${list.length}개</span></div>
-        <div style="font-size:11px;color:#6B7285;margin:-6px 0 10px">${dayLabel(sel)}${isToday?' · 오늘':''}</div>`;
+        <div style="font-size:11px;color:#6B7285;margin:-6px 0 10px">${isToday?dayLabel(sel)+' · 오늘':WD[dow(sel)]+'요일'}</div>`;
 
   // 숨긴 완료 항목 수
   const hiddenDone = (!state.ui.done) ? state.tasks.filter(t=>t.done && (state.ui.q ? true : occursOn(t,sel))).length : 0;
