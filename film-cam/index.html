@@ -907,6 +907,7 @@ function buildTone(){
   if(!P) return;
   var p = BY_ID[state.presetId];
   var d = previewDims();
+  tone.width = d.w; tone.height = d.h;
   graded.width = d.w; graded.height = d.h;
   viewCv.width = d.w; viewCv.height = d.h;
   beforeCv.width = d.w; beforeCv.height = d.h;
