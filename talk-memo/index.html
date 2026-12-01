@@ -536,7 +536,7 @@ function renderCalendar(){
   host.innerHTML = `
   <div class="cal">
     <div class="calhead">
-      <div class="calmonth"><b>${mind.getFullYear()}년 ${p2(mind.getMonth()+1)}월</b>${view==='month'?' 월간':' · 주간'}</div>
+      <div class="calmonth"><b>${mind.getFullYear()}년 ${p2(mind.getMonth()+1)}월</b> · ${view==='month'?'월간':view==='day'?'일간':'주간'}</div>
       <div class="navs">
         <button class="navbtn" id="navPrev">‹</button>
         <button class="navbtn" id="navNext">›</button>
