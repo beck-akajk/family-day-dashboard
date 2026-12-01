@@ -929,14 +929,6 @@ function buildTone(){
     tctx.drawImage(graded,0,0);
   }
 
-
-  window.__dbg = {
-    toneA: (function(){try{return tctx.getImageData(5,5,1,1).data[3];}catch(e){return 'err:'+e.message;}})(),
-    gradA: (function(){try{return gctx.getImageData(5,5,1,1).data[3];}catch(e){return 'err:'+e.message;}})(),
-    gradWH: [graded.width, graded.height],
-    elWH: [state.photo.el.width, state.photo.el.height, state.photo.el.tagName],
-    d: d.w + 'x' + d.h
-  };
   bctx.setTransform(1,0,0,1,0,0);
   bctx.clearRect(0,0,d.w,d.h);
   bctx.imageSmoothingEnabled = true;
@@ -951,7 +943,9 @@ function render(){
   vctx.setTransform(1,0,0,1,0,0);
   vctx.clearRect(0,0,w,h);
   vctx.drawImage(tone,0,0);
+  window.__r = {n:((window.__r&&window.__r.n)||0)+1, toneWH:[tone.width,tone.height], vWH:[w,h], afterA:(function(){try{return vctx.getImageData(5,5,1,1).data[3];}catch(e){return 'e';}})(), flag:(window.__r&&window.__r.afterA)};
   drawEffects(vctx,w,h);
+  window.__r.endA = (function(){try{return vctx.getImageData(5,5,1,1).data[3];}catch(e){return 'e';}})();
 }
 function requestRender(){
   if(renderQueued) return;
