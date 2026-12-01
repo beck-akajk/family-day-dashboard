@@ -1070,9 +1070,9 @@ function parseQuick(text, defDate){
   else if(/(^|\s)중요(?=\s|$)/.test(s)){ out.starred = true; s = s.replace(/(^|\s)중요(?=\s|$)/g,' '); }
 
   /* #카테고리 · #메모 */
-  const catm = s.match(/#(업무|개인|장비|용지|메모)/);
+  const catm = s.match(/#(업무|개인|장비|용지)/);
+  if(/#메모/.test(s)){ out.type = 'memo'; out._explicitType = true; out.category = '메모'; out._explicitCategory = true; s = s.replace(/#메모/g,' '); }
   if(catm){ out.category = catm[1]; out._explicitCategory = true; s = s.replace(catm[0],' '); }
-  if(/#메모/.test(s)){ out.type = 'memo'; out._explicitType = true; s = s.replace(/#메모/g,' '); }
   if(/^\s*메모\s+/.test(s)){ out.type = 'memo'; out._explicitType = true; s = s.replace(/^\s*메모\s+/,' '); }
 
   /* 기간: 12/3~12/5 · 12월 3일~12월 5일 · 12/3부터 12/5까지 */
