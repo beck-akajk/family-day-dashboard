@@ -644,8 +644,8 @@ function drawDotText(ctx, text, x, y, u, color, glow){
   }
   ctx.fillStyle = color;
   if(glow){
-    ctx.shadowColor = "rgba(255,86,20,0.55)";
-    ctx.shadowBlur = u*0.9;
+    ctx.shadowColor = "rgba(255,86,20,0.45)";
+    ctx.shadowBlur = u*0.7;
   }
   ctx.fill();
   ctx.restore();
@@ -829,7 +829,7 @@ function drawDateStamp(ctx,w,h,frameInfo){
   if(!state.date) return;
   var txt = dateText();
   var m = Math.min(w,h);
-  var u = Math.max(0.9, m*0.0033);
+  var u = Math.max(0.8, m*0.0025);
   var tw = dotTextWidth(txt,u,DATE_GAP);
   var th = 7*u;
   var pos = state.datePos;
@@ -845,7 +845,7 @@ function drawDateStamp(ctx,w,h,frameInfo){
     my = isTop ? m*0.042 : h - th - m*0.042;
   }
   var x = isLeft ? mx : w - mx - tw;
-  drawDotText(ctx, txt, x, my, u, "rgba(255,104,48,0.82)", true);
+  drawDotText(ctx, txt, x, my, u, "rgba(255,108,52,0.74)", true);
 }
 
 function drawEffects(ctx,w,h){
