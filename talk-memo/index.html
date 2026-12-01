@@ -897,8 +897,18 @@ function openEditor(id){
 }
 
 /* ---------------- 시트 열기/닫기 ---------------- */
-function openSheet(){ document.getElementById('scrim').classList.add('on'); document.getElementById('sheet').classList.add('on'); }
-function closeSheet(){ document.getElementById('scrim').classList.remove('on'); document.getElementById('sheet').classList.remove('on'); }
+function openSheet(){
+  document.getElementById('scrim').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+  document.getElementById('sheet').removeAttribute('aria-hidden');
+}
+function closeSheet(){
+  const sheet = document.getElementById('sheet');
+  document.getElementById('scrim').classList.remove('on');
+  sheet.classList.remove('on');
+  sheet.setAttribute('aria-hidden','true');
+  setTimeout(()=>{ if(!sheet.classList.contains('on')) document.getElementById('sheetPanel').innerHTML=''; }, 320);
+}
 
 /* ---------------- 설정 시트 ---------------- */
 function openSettings(){
