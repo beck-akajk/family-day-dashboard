@@ -970,8 +970,12 @@ function renderBrief(){
   const host = document.getElementById('secBrief');
   const b = latestBriefing();
   const today = todayStr();
-  const upcoming = state.paper.filter(p=>p.date>=today && p.event_type==='입고예정').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  const recent = state.paper.filter(p=>p.event_type!=='입고예정' || p.date<today).sort((a,b)=>a.date<b.date?1:-1).slice(0,4);
+  const upcoming = state.paper
+    .filter(p=>p.date>=today && p.event_type==='입고예정' && !/완료/.test(p.status||''))
+    .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const recent = state.paper
+    .filter(p=>p.date<today || /완료/.test(p.status||''))
+    .sort((a,b)=>a.date<b.date?1:-1).slice(0,5);
 
   let bf = '';
   if(b){
