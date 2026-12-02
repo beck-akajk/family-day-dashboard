@@ -350,6 +350,13 @@
       <div class="sub" style="margin-bottom:10px;">카드를 누르면 소리를 들을 수 있어요 · (× 뮤트, ○ 개방현, 숫자 손가락)</div>
       <div class="chord-strip" id="todayChordStrip"></div>
       <div id="progressionBox" style="background:var(--surface-2); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.65;"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:10px 12px; background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div>
+          <div style="font-size:13.5px; font-weight:700;">🎸 솔로 구간 미리듣기 (59~82마디 · 9프렛 재채보)</div>
+          <div class="sub" id="soloStatus" style="margin-top:2px;">74 BPM 기준 · 재생 중 마디 표시</div>
+        </div>
+        <button class="btn-play" id="soloPreviewBtn" style="padding:7px 14px; font-size:13px; white-space:nowrap;">▶ 솔로 듣기</button>
+      </div>
     </div>
 
     <div class="card" style="margin-top:14px;">
@@ -1000,6 +1007,57 @@
   }
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   document.getElementById("openChordsTab").addEventListener("click", () => switchTab("chords"));
+
+  // Solo 59~82 preview (re-transcribed 9-12 fret box, 74 BPM)
+  const SOLO_BARS = [
+    [59, [68,64,71,76]], [60, [71,71,71,71]], [61, [71,59,59,69]], [62, [69,69,69,69]],
+    [63, [71,68,76,76]], [64, [71,64,59,66]], [65, [71,76,59,76]], [66, [69,69,69,69]],
+    [67, [68,68,64,64]], [68, [63,64,71,66]], [69, [68,61,61,61]], [70, [69,69,69,69]],
+    [71, [68,76,61,68]], [72, [71,71,71,68]], [73, [64,64,69,76]], [74, [69,64,69,69]],
+    [75, [68,71,64,76]], [76, [71,66,71,71]], [77, [76,68,71,76]], [78, [66,69,69,66]],
+    [79, [68,59,76,68]], [80, [59,71,76,71]], [81, [76,64,76,71]], [82, [69,69,69,69]]
+  ];
+  let soloTimers = [];
+  let soloPlaying = false;
+  function stopSoloPreview() {
+    soloTimers.forEach(t => clearTimeout(t));
+    soloTimers = [];
+    soloPlaying = false;
+    const btn = document.getElementById("soloPreviewBtn");
+    const st = document.getElementById("soloStatus");
+    if (btn) btn.textContent = "▶ 솔로 듣기";
+    if (st) st.textContent = "74 BPM 기준 · 재생 중 마디 표시";
+  }
+  function playSoloNote(midi) {
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    withAudio(ctx => {
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(freq, now);
+      f.type = "lowpass"; f.frequency.setValueAtTime(2200, now); f.frequency.exponentialRampToValueAtTime(500, now + 0.65);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.24, now + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      o.connect(f); f.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.75);
+    });
+  }
+  document.getElementById("soloPreviewBtn").addEventListener("click", () => {
+    if (soloPlaying) { stopSoloPreview(); return; }
+    soloPlaying = true;
+    document.getElementById("soloPreviewBtn").textContent = "■ 정지";
+    const beatMs = (60 / 74) * 1000;
+    let offset = 0;
+    SOLO_BARS.forEach(([mnum, notes]) => {
+      soloTimers.push(setTimeout(() => {
+        const st = document.getElementById("soloStatus");
+        if (st) st.textContent = `재생 중: ${mnum}마디 / 82마디`;
+      }, offset));
+      notes.forEach((midi, bi) => {
+        soloTimers.push(setTimeout(() => playSoloNote(midi), offset + bi * beatMs));
+      });
+      offset += notes.length * beatMs;
+    });
+    soloTimers.push(setTimeout(stopSoloPreview, offset + 400));
+  });
 
   renderChords();
   renderPage();
