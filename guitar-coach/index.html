@@ -268,8 +268,28 @@
       <h1>🎸 기타 코치 365 <span id="weekBadge" class="chip hi">1주차 / 52주</span></h1>
       <div class="sub" id="todayLabel">오늘의 60분 연습</div>
     </div>
-    <div class="streak-pill" id="streakPill">🔥 누적 0일</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="pager-btn" id="syncBtn" style="padding:6px 11px; font-size:12.5px;">☁️ 동기화</button>
+      <div class="streak-pill" id="streakPill">🔥 누적 0일</div>
+    </div>
   </header>
+
+  <!-- Sync Modal -->
+  <div id="syncModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="width:100%; max-width:440px;">
+      <div class="progress-row">
+        <span class="progress-label">☁️ 모바일 ↔ 노트북 시트 동기화</span>
+        <button class="link-inline" id="closeSyncBtn">닫기</button>
+      </div>
+      <div class="sub" style="margin-bottom:10px;">슬랙에 올려드린 Apps Script 배포 URL(<code>/exec</code>)을 한 번만 넣으면 기기끼리 기록이 같이 연동돼요.</div>
+      <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px; margin-bottom:10px;" />
+      <div id="syncStatus" class="sub" style="margin-bottom:10px;">현재 상태: 로컬 저장만 사용 중</div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="pager-btn" id="pullSyncBtn">시트에서 불러오기</button>
+        <button class="btn-play" id="saveSyncBtn">연결 및 동기화</button>
+      </div>
+    </div>
+  </div>
 
   <!-- TAB 1: WEEKLY PAGE -->
   <section id="tab-today">
@@ -499,7 +519,106 @@
     const dk = getTodayKey();
     localStorage.setItem("gc365_w_" + wNum, JSON.stringify(data));
     localStorage.setItem("gc_cal_" + dk, JSON.stringify({ weekNum: wNum, done: data.done, bpms: data.bpms, memo: data.memo }));
+    pushCloudKey("gc365_w_" + wNum, JSON.stringify(data));
+    pushCloudKey("gc_cal_" + dk, JSON.stringify({ weekNum: wNum, done: data.done, bpms: data.bpms, memo: data.memo }));
+    pushCloudKey("gc365_week", String(currentWeek));
   }
+
+  // Cloud Sync (Google Apps Script JSONP + POST)
+  function getSyncUrl() { return (localStorage.getItem("gc365_sync_url") || "").trim(); }
+  function updateSyncBadge(text) {
+    const btn = document.getElementById("syncBtn");
+    const st = document.getElementById("syncStatus");
+    if (btn) btn.textContent = getSyncUrl() ? "☁️ 연결됨" : "☁️ 동기화";
+    if (st) st.textContent = text;
+  }
+  function pushCloudKey(key, val) {
+    const url = getSyncUrl();
+    if (!url) return;
+    try {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ key: key, value: String(val) })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+  function pushAllToCloud() {
+    const url = getSyncUrl();
+    if (!url) return;
+    const items = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith("gc365_") || k.startsWith("gc_cal_")) && k !== "gc365_sync_url") {
+        items[k] = localStorage.getItem(k);
+      }
+    }
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ items: items })
+    }).catch(() => {});
+  }
+  function pullFromCloud(onDone) {
+    const url = getSyncUrl();
+    if (!url) { updateSyncBadge("현재 상태: 로컬 저장만 사용 중"); return; }
+    updateSyncBadge("불러오는 중...");
+    const cbName = "__gcSyncCb_" + Date.now();
+    const s = document.createElement("script");
+    const timer = setTimeout(() => {
+      delete window[cbName];
+      s.remove();
+      updateSyncBadge("응답 지연 (권한을 '모든 사용자'로 했는지 확인해 주세요)");
+    }, 8000);
+    window[cbName] = function (res) {
+      clearTimeout(timer);
+      delete window[cbName];
+      s.remove();
+      if (res && res.ok && res.state) {
+        Object.keys(res.state).forEach(k => {
+          if (k && res.state[k]) localStorage.setItem(k, res.state[k]);
+        });
+        const w = Number(localStorage.getItem("gc365_week"));
+        if (w >= 1 && w <= 52) currentWeek = w;
+        renderPage();
+        updateSyncBadge("동기화 완료! (" + new Date().toLocaleTimeString() + ")");
+        if (onDone) onDone();
+      } else {
+        updateSyncBadge("동기화 오류");
+      }
+    };
+    const sep = url.includes("?") ? "&" : "?";
+    s.src = url + sep + "action=get&callback=" + cbName + "&_=" + Date.now();
+    s.onerror = () => {
+      clearTimeout(timer);
+      delete window[cbName];
+      s.remove();
+      updateSyncBadge("연결 실패 (URL 또는 배포 권한 확인)");
+    };
+    document.body.appendChild(s);
+  }
+
+  document.getElementById("syncBtn").addEventListener("click", () => {
+    document.getElementById("syncUrlInput").value = getSyncUrl();
+    updateSyncBadge(getSyncUrl() ? "연결됨 (자동 동기화 중)" : "현재 상태: 로컬 저장만 사용 중");
+    document.getElementById("syncModal").classList.remove("hidden");
+  });
+  document.getElementById("closeSyncBtn").addEventListener("click", () => {
+    document.getElementById("syncModal").classList.add("hidden");
+  });
+  document.getElementById("saveSyncBtn").addEventListener("click", () => {
+    const val = document.getElementById("syncUrlInput").value.trim();
+    localStorage.setItem("gc365_sync_url", val);
+    if (val) {
+      pushAllToCloud();
+      setTimeout(() => pullFromCloud(), 500);
+    } else {
+      updateSyncBadge("현재 상태: 로컬 저장만 사용 중");
+    }
+  });
+  document.getElementById("pullSyncBtn").addEventListener("click", () => pullFromCloud());
 
   const weekSelect = document.getElementById("weekSelect");
   WEEKS_365.forEach(item => {
@@ -884,6 +1003,10 @@
 
   renderChords();
   renderPage();
+  if (getSyncUrl()) {
+    updateSyncBadge("연결됨");
+    pullFromCloud();
+  }
 })();
 </script>
 </body>
