@@ -352,7 +352,7 @@
       <div id="progressionBox" style="background:var(--surface-2); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.65;"></div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:10px 12px; background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
         <div>
-          <div style="font-size:13.5px; font-weight:700;">🎸 솔로 구간 미리듣기 (59~82마디 · 9프렛 재채보)</div>
+          <div style="font-size:13.5px; font-weight:700;">🎸 솔로 구간 미리듣기 (2:17 · 43~49마디 · 9프렛 재채보)</div>
           <div class="sub" id="soloStatus" style="margin-top:2px;">74 BPM 기준 · 재생 중 마디 표시</div>
         </div>
         <button class="btn-play" id="soloPreviewBtn" style="padding:7px 14px; font-size:13px; white-space:nowrap;">▶ 솔로 듣기</button>
@@ -1008,14 +1008,15 @@
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   document.getElementById("openChordsTab").addEventListener("click", () => switchTab("chords"));
 
-  // Solo 59~82 preview (re-transcribed 9-12 fret box, 74 BPM)
+  // Solo 43~49 preview (2:17~2:39 from original MP3, 9-12 fret box, 74 BPM, 8th notes)
   const SOLO_BARS = [
-    [59, [68,64,71,76]], [60, [71,71,71,71]], [61, [71,59,59,69]], [62, [69,69,69,69]],
-    [63, [71,68,76,76]], [64, [71,64,59,66]], [65, [71,76,59,76]], [66, [69,69,69,69]],
-    [67, [68,68,64,64]], [68, [63,64,71,66]], [69, [68,61,61,61]], [70, [69,69,69,69]],
-    [71, [68,76,61,68]], [72, [71,71,71,68]], [73, [64,64,69,76]], [74, [69,64,69,69]],
-    [75, [68,71,64,76]], [76, [71,66,71,71]], [77, [76,68,71,76]], [78, [66,69,69,66]],
-    [79, [68,59,76,68]], [80, [59,71,76,71]], [81, [76,64,76,71]], [82, [69,69,69,69]]
+    [43, [68,64,71,64,66,68,69,71]],
+    [44, [64,71,71,64,66,68,69,66]],
+    [45, [64,76,64,71,66,68,69,64]],
+    [46, [64,76,64,71,66,69,64,64]],
+    [47, [64,68,76,64,71,66,64,64]],
+    [48, [64,71,64,71,64,69,66,66]],
+    [49, [76,64,64,71,71,69,71,71]]
   ];
   let soloTimers = [];
   let soloPlaying = false;
@@ -1044,17 +1045,17 @@
     if (soloPlaying) { stopSoloPreview(); return; }
     soloPlaying = true;
     document.getElementById("soloPreviewBtn").textContent = "■ 정지";
-    const beatMs = (60 / 74) * 1000;
+    const eighthMs = (60 / 74 / 2) * 1000;
     let offset = 0;
     SOLO_BARS.forEach(([mnum, notes]) => {
       soloTimers.push(setTimeout(() => {
         const st = document.getElementById("soloStatus");
-        if (st) st.textContent = `재생 중: ${mnum}마디 / 82마디`;
+        if (st) st.textContent = `재생 중: ${mnum}마디 / 49마디 (2:17 솔로)`;
       }, offset));
       notes.forEach((midi, bi) => {
-        soloTimers.push(setTimeout(() => playSoloNote(midi), offset + bi * beatMs));
+        soloTimers.push(setTimeout(() => playSoloNote(midi), offset + bi * eighthMs));
       });
-      offset += notes.length * beatMs;
+      offset += notes.length * eighthMs;
     });
     soloTimers.push(setTimeout(stopSoloPreview, offset + 400));
   });
