@@ -1008,15 +1008,15 @@
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   document.getElementById("openChordsTab").addEventListener("click", () => switchTab("chords"));
 
-  // Solo 43~49 preview (2:17~2:39 from original MP3, 9-12 fret box, 74 BPM, 8th notes)
+  // Solo 43~49 preview (2:17~2:39 exact user 9-fret phrase, 74 BPM, 8th notes)
   const SOLO_BARS = [
-    [43, [68,64,71,64,66,68,69,71]],
-    [44, [64,71,71,64,66,68,69,66]],
-    [45, [64,76,64,71,66,68,69,64]],
-    [46, [64,76,64,71,66,69,64,64]],
-    [47, [64,68,76,64,71,66,64,64]],
-    [48, [64,71,64,71,64,69,66,66]],
-    [49, [76,64,64,71,71,69,71,71]]
+    [43, [68,64,66,68,69,68,66,64]],
+    [44, [66,64,66,68,69,68,66,64]],
+    [45, [68,64,66,68,69,68,66,64]],
+    [46, [66,64,66,68,69,71,69,68]],
+    [47, [68,64,66,68,69,68,66,64]],
+    [48, [66,64,66,68,69,71,68,66]],
+    [49, [64,66,68,69,71,69,68,76]]
   ];
   let soloTimers = [];
   let soloPlaying = false;
