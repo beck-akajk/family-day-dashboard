@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>기타 코치 · 매일 한 페이지</title>
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef0f6;
+    --text: #16181d;
+    --muted: #646b78;
+    --border: #dfe3ec;
+    --accent: #e14b7b;
+    --accent-soft: rgba(225, 75, 123, 0.12);
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --amber: #d97706;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222631;
+      --text: #f1f3f7;
+      --muted: #9aa3b2;
+      --border: #2a303d;
+      --accent: #ff5c8d;
+      --accent-soft: rgba(255, 92, 141, 0.16);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .app { max-width: 1020px; margin: 0 auto; padding: 16px 16px 28px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .title-wrap h1 {
+    margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted); font-weight: 600;
+  }
+  .chip.hi { background: var(--accent-soft); color: var(--accent); }
+  .streak-pill {
+    background: var(--accent-soft); color: var(--accent);
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  }
+
+  /* Day Pager Bar */
+  .pager {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .pager-btn {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 13px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pager-btn:disabled { opacity: 0.4; cursor: default; }
+  .pager-select {
+    flex: 1; max-width: 420px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: var(--sans); font-size: 14px; font-weight: 700; text-align: center;
+  }
+
+  .grid-top { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+  .routine-grid { display: flex; flex-direction: column; gap: 12px; }
+  @media (min-width: 760px) {
+    .grid-top { grid-template-columns: 1.15fr 0.85fr; }
+    .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .progress-label { font-weight: 700; font-size: 14px; }
+  .progress-val { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+  .bar-bg { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+
+  .book-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: var(--surface-2); font-size: 13px; line-height: 1.55;
+  }
+
+  /* Metronome */
+  .metro { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .metro-head { display: flex; justify-content: space-between; align-items: center; }
+  .beats { display: flex; gap: 6px; }
+  .beat-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2);
+    border: 1px solid var(--border); transition: transform 0.08s, background 0.08s;
+  }
+  .beat-dot.on { background: var(--accent); transform: scale(1.25); border-color: var(--accent); }
+  .beat-dot.on.first { background: var(--amber); border-color: var(--amber); }
+  .metro-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bpm-box { display: flex; align-items: center; gap: 8px; }
+  .bpm-num { font-family: var(--mono); font-size: 22px; font-weight: 700; min-width: 54px; text-align: center; }
+  .btn-icon {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .btn-play {
+    padding: 8px 16px; border-radius: 10px; border: none;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .btn-play.running { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+  /* Steps */
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .step-card.done {
+    border-color: var(--green);
+    background: linear-gradient(0deg, var(--green-soft), var(--surface) 45%);
+  }
+  .step-top { display: flex; align-items: flex-start; gap: 12px; }
+  .check-btn {
+    width: 26px; height: 26px; flex-shrink: 0; margin-top: 2px;
+    border-radius: 8px; border: 2px solid var(--border);
+    background: var(--surface-2); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; font-weight: 800;
+  }
+  .step-card.done .check-btn { background: var(--green); border-color: var(--green); }
+  .step-info { flex: 1; min-width: 0; }
+  .step-meta { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 3px; }
+  .step-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  .step-desc { font-size: 13.5px; color: var(--muted); margin: 0; }
+  .step-tip {
+    margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+    background: var(--surface-2); font-size: 12.5px; color: var(--text);
+  }
+  .step-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); flex-wrap: wrap;
+  }
+  .timer-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: var(--mono);
+  }
+  .timer-pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .bpm-input-wrap { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .bpm-input {
+    width: 62px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: 13px; text-align: center;
+  }
+  .link-inline {
+    font-size: 12.5px; color: var(--accent); font-weight: 700;
+    background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;
+  }
+
+  /* Chords & Memo */
+  .chord-strip {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-bottom: 12px;
+  }
+  .chord-mini {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 4px; text-align: center; cursor: pointer;
+  }
+  .chord-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
+  .chord-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; text-align: center; box-shadow: var(--shadow); cursor: pointer;
+  }
+  .chord-name { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+  .chord-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+  textarea.memo-box {
+    width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: var(--sans); font-size: 14px; resize: vertical;
+  }
+
+  /* History & Curriculum List */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+  .cal-dow { font-size: 11px; color: var(--muted); font-weight: 700; padding-bottom: 4px; }
+  .cal-day {
+    aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer; background: var(--surface-2);
+  }
+  .cal-day.empty { background: transparent; cursor: default; }
+  .cal-day.today { border-color: var(--accent); font-weight: 800; }
+  .cal-day.sel { outline: 2px solid var(--text); }
+  .cal-day.has-done { background: var(--green-soft); color: var(--green); font-weight: 700; }
+  .cal-day.partial { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin-top: 2px; }
+
+  .toc-list { display: flex; flex-direction: column; gap: 8px; }
+  .toc-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .toc-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .toc-item.done { border-color: var(--green); }
+
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); z-index: 20;
+  }
+  .tab-btn {
+    flex: 1; max-width: 180px; background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 0;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-ico { font-size: 18px; line-height: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="title-wrap">
+      <h1>🎸 기타 코치 <span id="dayBadge" class="chip hi">Day 1 / 30</span></h1>
+      <div class="sub" id="todayLabel">오늘의 60분 연습</div>
+    </div>
+    <div class="streak-pill" id="streakPill">🔥 누적 0일</div>
+  </header>
+
+  <!-- TAB 1: DAILY PAGE -->
+  <section id="tab-today">
+    <div class="pager">
+      <button class="pager-btn" id="prevDayBtn">◀ 이전</button>
+      <select class="pager-select" id="daySelect" aria-label="일차 선택"></select>
+      <button class="pager-btn" id="nextDayBtn">다음 ▶</button>
+    </div>
+
+    <div class="grid-top">
+      <div class="card">
+        <div class="progress-row">
+          <span class="progress-label">이 페이지 완료율</span>
+          <span class="progress-val" id="progText">0 / 4 완료</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
+        <div class="book-box" id="bookBox"></div>
+      </div>
+
+      <div class="card metro">
+        <div class="metro-head">
+          <span style="font-size:14px; font-weight:700;">🥁 미니 메트로놈</span>
+          <div class="beats" id="beatDots">
+            <span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span>
+          </div>
+        </div>
+        <div class="metro-ctrl">
+          <div class="bpm-box">
+            <button class="btn-icon" id="bpmDown">−</button>
+            <span class="bpm-num" id="bpmVal">65</span>
+            <button class="btn-icon" id="bpmUp">+</button>
+          </div>
+          <button class="btn-play" id="metroBtn">▶ 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="routine-grid" id="routineList"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="progress-row" style="margin-bottom:6px;">
+        <span class="progress-label">🎼 넬 〈Lights Out〉 핵심 코드표 &amp; 연주 코드</span>
+        <button class="link-inline" id="openChordsTab">전체 코드·팁 →</button>
+      </div>
+      <div class="sub" style="margin-bottom:10px;">카드를 누르면 소리를 들을 수 있어요 · (× 뮤트, ○ 개방현, 숫자 손가락)</div>
+      <div class="chord-strip" id="todayChordStrip"></div>
+      <div id="progressionBox" style="background:var(--surface-2); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.65;"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3 style="margin:0 0 8px; font-size:15px;">📝 이 날의 연습 메모</h3>
+      <textarea class="memo-box" id="dayMemo" placeholder="예: 70 BPM까지 깔끔함. A → Am 바꿀 때 1번 손가락이 자꾸 뜸."></textarea>
+    </div>
+  </section>
+
+  <!-- TAB 2: CHORDS -->
+  <section id="tab-chords" class="hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="progress-row" style="margin-bottom:4px;">
+        <span class="progress-label">넬 〈Lights Out〉 전체 코드표</span>
+        <span class="sub">카드 탭하면 소리 미리듣기</span>
+      </div>
+      <div class="sub">× = 뮤트(안 치기) · ○ = 개방현 · 1검지 2중지 3약지 4소지</div>
+    </div>
+    <div class="chord-grid" id="chordGrid"></div>
+    <div class="card" style="margin-top:14px;">
+      <h3 style="margin:0 0 8px; font-size:15px;">💡 코드 전환 &amp; 〈Lights Out〉 공략</h3>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; color:var(--muted); line-height:1.65;">
+        <li><b>A → Am 전환:</b> 약지·소지 위치를 거의 유지한 채 2번줄 2프렛을 1프렛(검지)으로 내리기</li>
+        <li><b>B / C#m 바레코드가 버거울 때:</b> 초반엔 <b>B5 / C#5 파워코드</b>로 박자 먼저 맞추고 바레 붙이기</li>
+        <li><b>6번줄 뮤트:</b> A, Am, B, C#m 칠 때 엄지/검지 끝으로 6번줄이 울리지 않게 살짝 대 주기</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAB 3: TOC (30일 & 365일 목차) -->
+  <section id="tab-toc" class="hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="progress-row" style="margin-bottom:4px;">
+        <span class="progress-label">📚 『기초 기타 트레이닝 30일』 전체 목차</span>
+        <span class="sub" id="tocCount">0 / 30일 완료</span>
+      </div>
+      <div class="sub">원하는 Day를 누르면 바로 그 페이지로 이동해요.</div>
+    </div>
+    <div class="toc-list" id="tocList"></div>
+  </section>
+
+  <!-- TAB 4: HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <b id="calTitle">2026년 12월</b>
+        <span class="sub" id="calSummary">이번 달 0일 연습</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div id="logDetail" style="margin-top:12px;"></div>
+    <div class="card" style="margin-top:14px;">
+      <h3 style="margin:0 0 8px; font-size:15px;">🏆 레퍼토리 &amp; 목표 곡</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="chip" style="background:var(--green-soft); color:var(--green);">✓ Deftones - My Own Summer</span>
+        <span class="chip" style="background:var(--green-soft); color:var(--green);">✓ Nell - 1:03</span>
+        <span class="chip" style="background:var(--green-soft); color:var(--green);">✓ Linkin Park - One Step Closer</span>
+        <span class="chip hi">🔥 목표곡: Nell - Lights Out</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="메뉴">
+  <button class="tab-btn active" data-tab="today"><span class="tab-ico">🎸</span>오늘 연습</button>
+  <button class="tab-btn" data-tab="chords"><span class="tab-ico">🎼</span>코드·운지</button>
+  <button class="tab-btn" data-tab="toc"><span class="tab-ico">📚</span>30일 목차</button>
+  <button class="tab-btn" data-tab="history"><span class="tab-ico">📅</span>연습 이력</button>
+</nav>
+
+<script>
+(function () {
+  // 미야와키 토시로 『기초 기타 트레이닝 30일 초보자편』 1~30일 실제 목차 + 『365일』 연계 주차 + 넬 Lights Out 진도
+  const BOOK_30 = [
+    { d:1,  m:"기본적인 다운 피킹 (Track 01)", b:"TAB 악보 읽는 방법 (Track 02)", w365:"1주 · 각 손가락 독립", song:"〈Lights Out〉 5종 코드(E·A·Am·B·C#m) 폼 익히기" },
+    { d:2,  m:"얼터네이트 피킹 (Track 03)", b:"기타 악보 읽는 방법 (Track 04)", w365:"2주 · 얼터네이트 피킹 기본", song:"〈Lights Out〉 E → A → Am 전환 천천히" },
+    { d:3,  m:"5~6번 줄 크로매틱 프레이즈 (Track 05)", b:"음표의 길이 이해하기 (Track 06)", w365:"3주 · 전 줄 세로 이동", song:"〈Lights Out〉 19~26마디 0.5배속 스트로크" },
+    { d:4,  m:"모든 줄 메커니컬 이동 (Track 07)", b:"셋잇단음표 정확히 연주 (Track 08)", w365:"4주 · 메커니컬 가로 이동", song:"〈Lights Out〉 19~34마디 A→Am 차용 구간 집중" },
+    { d:5,  m:"메커니컬한 줄 이동 트레이닝 (Track 09)", b:"붙임줄 음표 연주하기 (Track 10)", w365:"9주 · 줄 뛰어넘기 피킹", song:"〈Lights Out〉 벌스(19~42마디) 연결 연습" },
+    { d:6,  m:"줄 뛰어넘기 포함 피킹 (Track 11)", b:"코드 폼 익히기 (1) (Track 12)", w365:"25주 · 빠른 코드 체인지", song:"〈Lights Out〉 B5/B 코드 전환 집중" },
+    { d:7,  m:"코드 신속 변환 연습 (1) (Track 13)", b:"코드 폼 익히기 (2) (Track 14)", w365:"25주 · 코드 전환", song:"〈Lights Out〉 벌스 전체 0.7배속 완주" },
+    { d:8,  m:"코드 신속 변환 연습 (2) (Track 15)", b:"코드 폼 익히기 (3) (Track 16)", w365:"11주 · 각종 뮤트 마스터", song:"〈Lights Out〉 브릿지 43~49마디 아르페지오 시작" },
+    { d:9,  m:"코드 신속 변환 연습 (3) (Track 17)", b:"셋잇단음표 단음 프레이즈 (Track 18)", w365:"11주 · 뮤트 응용", song:"〈Lights Out〉 브릿지 F#m7 · E7 연결" },
+    { d:10, m:"쉼표에서 음 멈추는 트레이닝 (Track 19)", b:"셋잇단음표 코드 연주 (Track 20)", w365:"40주 · 쉼표 살린 커팅", song:"〈Lights Out〉 코러스(50~58마디) C#m7-E-Am" },
+    { d:11, m:"개방현 코드에서 음 멈추기 (Track 21)", b:"셔플 비트 연주하기 (Track 22)", w365:"37~38주 · 바운스/셔플", song:"〈Lights Out〉 인입~코러스(1~58마디) 이어 치기" },
+    { d:12, m:"코드 아르페지오 기본편 (Track 23)", b:"C메이저 스케일 파악 (1) (Track 24)", w365:"5주 · 메이저 스케일", song:"〈Lights Out〉 아르페지오 클린 톤 다듬기" },
+    { d:13, m:"코드 아르페지오 응용편 (Track 25)", b:"C메이저 스케일 파악 (2) (Track 26)", w365:"7주 · 스케일 7포지션", song:"〈Lights Out〉 솔로(59~66마디) 12~19프렛 맛보기" },
+    { d:14, m:"해머링 & 풀링 기본 (Track 27)", b:"C메이저 스케일 파악 (3) (Track 28)", w365:"6주 · 해머링 & 풀링 특훈", song:"〈Lights Out〉 솔로 앞부분 0.5배속" },
+    { d:15, m:"해머링 & 풀링 응용 (Track 29)", b:"C메이저 스케일 파악 (4) (Track 30)", w365:"33주 · 레가토 주법", song:"〈Lights Out〉 솔로 59~70마디 연결" },
+    { d:16, m:"슬라이드 주법 연습 (Track 31)", b:"C메이저 스케일 파악 (5) (Track 32)", w365:"12주 · 부드러운 조인트", song:"〈Lights Out〉 솔로 71~82마디 연결" },
+    { d:17, m:"얼터네이트 유지 줄 이동 (Track 33)", b:"C메이저 스케일 파악 (6) (Track 34)", w365:"30주 · 인사이드/아웃사이드 피킹", song:"〈Lights Out〉 솔로 전체 0.6배속" },
+    { d:18, m:"얼터네이트 전 줄 왕복 (Track 35)", b:"C메이저 스케일 파악 (7) (Track 36)", w365:"31주 · 피킹 스피드 업", song:"〈Lights Out〉 솔로 전체 0.75배속" },
+    { d:19, m:"헛 피킹 들어간 얼터네이트 (Track 37)", b:"쉼표 활용 리듬 트레이닝 (Track 38)", w365:"23주 · 뒷박 느끼기", song:"〈Lights Out〉 벌스+코러스+솔로 0.75배속" },
+    { d:20, m:"조인트 트레이닝 (1) (Track 39)", b:"8분음표 & 셋잇단음표 (Track 40)", w365:"21주 · 음표 혼재 리듬", song:"〈Lights Out〉 리듬 흔들리는 마디 집중 보완" },
+    { d:21, m:"조인트 트레이닝 (2) (Track 41)", b:"2박자 셋잇단음표 연주 (Track 42)", w365:"24주 · 메트로놈 활용", song:"〈Lights Out〉 0.85배속 완주 도전" },
+    { d:22, m:"손가락 벌리는 스트레치 (Track 43)", b:"A마이너 펜타토닉 (Track 44)", w365:"10주 · 스트레치 훈련", song:"〈Lights Out〉 하이프렛 운지 정확도 다듬기" },
+    { d:23, m:"정확한 1음 초킹(벤딩) (Track 45)", b:"A마이너 펜타 포지션 확장 (Track 46)", w365:"16주 · 초킹 엑서사이즈", song:"〈Lights Out〉 솔로 뉘앙스·비브라토 넣기" },
+    { d:24, m:"정확한 반음 초킹 (Track 47)", b:"펜타토닉 모든 포지션 (Track 48)", w365:"17~18주 · 비브라토 + 펜타", song:"〈Lights Out〉 원곡(1배속) 맞춰 치기 시작" },
+    { d:25, m:"다양한 초킹 (Track 49)", b:"솔페주 (1) (Track 50)", w365:"20주 · 다양한 초킹", song:"〈Lights Out〉 1배속 완주 연습 (1)" },
+    { d:26, m:"코드 커팅 주법 (Track 51)", b:"솔페주 (2) (Track 52)", w365:"26주 · 코드 커팅", song:"〈Lights Out〉 1배속 완주 연습 (2)" },
+    { d:27, m:"단음 커팅 주법 (Track 53)", b:"솔페주 (3) (Track 54)", w365:"27주 · 단음 커팅", song:"〈Lights Out〉 녹음해서 직접 들어보기" },
+    { d:28, m:"피킹 스피드 업 (1) (Track 55)", b:"코드 폼 늘리기 (1) (Track 56)", w365:"32주 · 속주 기초", song:"〈Lights Out〉 약한 구간만 집중 클리닉" },
+    { d:29, m:"피킹 스피드 업 (2) (Track 57)", b:"코드 폼 늘리기 (2) (Track 58)", w365:"35~36주 · 스케일 응용", song:"〈Lights Out〉 원곡 틀고 처음부터 끝까지" },
+    { d:30, m:"운지 스피드 업 (Track 59)", b:"생략형 코드 폼 (Track 60)", w365:"52주 종합 점검", song:"〈Lights Out〉 완곡 기념! 다음 목표곡 선정" }
+  ];
+
+  const CHORDS = [
+    { name: "E", sub: "오픈 코드 (1프렛)", startFret: 1, frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], freqs: [82.41, 123.47, 164.81, 207.65, 246.94, 329.63] },
+    { name: "A", sub: "오픈 코드 (6번줄 뮤트)", startFret: 1, frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], freqs: [0, 110.00, 164.81, 220.00, 277.18, 329.63] },
+    { name: "Am", sub: "A → Am 차용 구간!", startFret: 1, frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], freqs: [0, 110.00, 164.81, 220.00, 261.63, 329.63] },
+    { name: "B", sub: "2프렛 바레 (약식 B5 가능)", startFret: 2, frets: [-1, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], barre: { fret: 2, from: 1, to: 5 }, freqs: [0, 123.47, 185.00, 246.94, 311.13, 369.99] },
+    { name: "C#m", sub: "4프렛 바레 (또는 C#m7)", startFret: 4, frets: [-1, 4, 6, 6, 5, 4], fingers: [0, 1, 3, 4, 2, 1], barre: { fret: 4, from: 1, to: 5 }, freqs: [0, 138.59, 207.65, 277.18, 329.63, 415.30] },
+    { name: "F#m7", sub: "브릿지 45마디 등장", startFret: 2, frets: [2, 4, 2, 2, 2, 2], fingers: [1, 3, 1, 1, 1, 1], barre: { fret: 2, from: 0, to: 5 }, freqs: [92.50, 138.59, 164.81, 220.00, 277.18, 369.99] },
+    { name: "E7", sub: "오픈 E에서 약지 떼기", startFret: 1, frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], freqs: [82.41, 123.47, 146.83, 207.65, 246.94, 329.63] },
+    { name: "B5 (파워)", sub: "바레 힘들 때 대체 폼", startFret: 2, frets: [-1, 2, 4, 4, -1, -1], fingers: [0, 1, 3, 4, 0, 0], freqs: [0, 123.47, 185.00, 246.94, 0, 0] }
+  ];
+
+  const PROGRESSION = [
+    { part: "인입 (1~18마디)", chords: "E → E → C#m7 → E → A → E → B (보컬 구간)" },
+    { part: "벌스 (19~42마디)", chords: "E → A → Am → C#m7 → E → Am / E → C#m7 → Am → E → B" },
+    { part: "브릿지 (43~49마디)", chords: "E → E → F#m7 → E → E → E → E7" },
+    { part: "코러스 (50~58마디)", chords: "C#m7 → E → Am → Am → C#m7 → E → Am → Am → C#m7" },
+    { part: "솔로 (59~83마디)", chords: "E → A → Am → C#m7 → E → A → Am → E → E7 ..." }
+  ];
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  function formatKoreanDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    return `${m}월 ${d}일 (${["일","월","화","수","목","금","토"][dt.getDay()]})`;
+  }
+
+  let currentDay = Number(localStorage.getItem("gc_current_day")) || 1;
+  if (currentDay < 1 || currentDay > 30) currentDay = 1;
+
+  function loadDayData(dNum) {
+    try { return JSON.parse(localStorage.getItem("gc_day_" + dNum) || "null") || { done:{}, bpms:{}, memo:"", date:"" }; }
+    catch (_) { return { done:{}, bpms:{}, memo:"", date:"" }; }
+  }
+  function saveDayData(dNum, data) {
+    data.date = getTodayKey();
+    localStorage.setItem("gc_day_" + dNum, JSON.stringify(data));
+    // Also mirror to calendar date log
+    localStorage.setItem("gc_cal_" + data.date, JSON.stringify({ dayNum: dNum, done: data.done, bpms: data.bpms, memo: data.memo }));
+  }
+
+  // Populate daySelect
+  const daySelect = document.getElementById("daySelect");
+  BOOK_30.forEach(item => {
+    const opt = document.createElement("option");
+    opt.value = item.d;
+    opt.textContent = `Day ${item.d} · ${item.m.split(" (")[0]}`;
+    daySelect.appendChild(opt);
+  });
+  daySelect.addEventListener("change", () => {
+    currentDay = Number(daySelect.value);
+    localStorage.setItem("gc_current_day", String(currentDay));
+    renderPage();
+  });
+  document.getElementById("prevDayBtn").addEventListener("click", () => {
+    if (currentDay > 1) { currentDay--; localStorage.setItem("gc_current_day", String(currentDay)); renderPage(); }
+  });
+  document.getElementById("nextDayBtn").addEventListener("click", () => {
+    if (currentDay < 30) { currentDay++; localStorage.setItem("gc_current_day", String(currentDay)); renderPage(); }
+  });
+
+  const timers = {};
+  function formatSec(sec) {
+    return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+  }
+
+  function getStepsForDay(info) {
+    return [
+      { id:"muscle", badge:"0~15분 · 『30일』 근육", title: info.m, desc:`메트로놈 BPM 60~75로 천천히 시작해 왼손 힘 빼고 버징 없이 소리 내기`, tip:`연계 『365일』: ${info.w365}`, mins:15, defaultBpm:65, hasBpm:true },
+      { id:"brain",  badge:"15~30분 · 『30일』 두뇌", title: info.b, desc:`이론/코드 폼/리듬을 눈으로 확인하고 기타 지판에서 직접 짚어 보기`, tip:`단순 암기보다 귀로 음의 느낌을 같이 익히면 훨씬 오래 남아요.`, mins:15, defaultBpm:60, hasBpm:true },
+      { id:"song",   badge:"30~55분 · 실전 목표곡", title: info.song, desc:`넬 〈Lights Out〉 (E Major · 74 BPM) 프렛 코치 켜고 느린 배속부터 반복`, tip:`안 되는 마디만 4마디씩 끊어서 5번 연속 성공할 때까지!`, mins:25, defaultBpm:74, hasBpm:true },
+      { id:"cool",   badge:"55~60분 · 마무리", title:"완곡 레퍼토리 1곡 연주", desc:"데프톤즈 〈My Own Summer〉 · 린킨파크 〈One Step Closer〉 · 넬 〈1:03〉 중 1곡", tip:"기분 좋게 한 곡 치고 마무리해야 내일도 기타를 잡고 싶어져요.", mins:5, hasBpm:false }
+    ];
+  }
+
+  function updateStreak() {
+    let cnt = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("gc_cal_")) {
+        try {
+          const v = JSON.parse(localStorage.getItem(k) || "{}");
+          if (v.done && Object.values(v.done).some(Boolean)) cnt++;
+        } catch (_) {}
+      }
+    }
+    document.getElementById("streakPill").textContent = `🔥 누적 ${cnt}일`;
+  }
+
+  function renderPage() {
+    const info = BOOK_30[currentDay - 1];
+    const data = loadDayData(currentDay);
+    const steps = getStepsForDay(info);
+
+    document.getElementById("dayBadge").textContent = `Day ${info.d} / 30`;
+    document.getElementById("todayLabel").textContent = `${formatKoreanDate(getTodayKey())} · 퇴근 후 60분 연습`;
+    daySelect.value = String(currentDay);
+    document.getElementById("prevDayBtn").disabled = currentDay <= 1;
+    document.getElementById("nextDayBtn").disabled = currentDay >= 30;
+
+    const doneCnt = steps.filter(s => data.done && data.done[s.id]).length;
+    document.getElementById("progText").textContent = `${doneCnt} / ${steps.length} 완료`;
+    document.getElementById("progBar").style.width = `${Math.round((doneCnt / steps.length) * 100)}%`;
+
+    document.getElementById("bookBox").innerHTML =
+      `<div><b>📖 『30일』 Day ${info.d}:</b> ${info.m} + ${info.b}</div>` +
+      `<div><b>📘 『365일』 연계:</b> ${info.w365}</div>` +
+      `<div><b>🎸 목표곡 진도:</b> ${info.song}</div>`;
+
+    const wrap = document.getElementById("routineList");
+    wrap.innerHTML = "";
+    steps.forEach(step => {
+      const isDone = !!(data.done && data.done[step.id]);
+      const card = document.createElement("div");
+      card.className = "step-card" + (isDone ? " done" : "");
+      const rem = timers[step.id] ? timers[step.id].rem : step.mins * 60;
+      const running = !!(timers[step.id] && timers[step.id].interval);
+      const savedBpm = (data.bpms && data.bpms[step.id]) || step.defaultBpm || "";
+
+      card.innerHTML = `
+        <div class="step-top">
+          <button class="check-btn">${isDone ? "✓" : ""}</button>
+          <div class="step-info">
+            <div class="step-meta">${step.badge}</div>
+            <h3 class="step-title">${step.title}</h3>
+            <p class="step-desc">${step.desc}</p>
+            <div class="step-tip">💡 ${step.tip}</div>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button class="timer-pill ${running ? "active" : ""}" data-timer="${step.id}">
+            ${running ? "⏸" : "▶"} ${formatSec(rem)}
+          </button>
+          ${step.hasBpm ? `<label class="bpm-input-wrap">최고 BPM <input class="bpm-input" type="number" min="30" max="240" value="${savedBpm}" data-bpm="${step.id}" /></label>` : ""}
+        </div>
+      `;
+
+      card.querySelector(".check-btn").addEventListener("click", () => {
+        data.done = data.done || {};
+        data.done[step.id] = !data.done[step.id];
+        saveDayData(currentDay, data);
+        updateStreak();
+        renderPage();
+      });
+
+      card.querySelector("[data-timer]").addEventListener("click", () => {
+        if (!timers[step.id]) timers[step.id] = { rem: step.mins * 60, interval: null };
+        const t = timers[step.id];
+        if (t.interval) {
+          clearInterval(t.interval); t.interval = null; renderPage();
+        } else {
+          t.interval = setInterval(() => {
+            if (t.rem > 0) {
+              t.rem--;
+              const el = document.querySelector(`[data-timer="${step.id}"]`);
+              if (el) el.textContent = `⏸ ${formatSec(t.rem)}`;
+            } else {
+              clearInterval(t.interval); t.interval = null; beep(880, 0.18); renderPage();
+            }
+          }, 1000);
+          renderPage();
+        }
+      });
+
+      const bpmEl = card.querySelector("[data-bpm]");
+      if (bpmEl) {
+        bpmEl.addEventListener("change", (e) => {
+          data.bpms = data.bpms || {};
+          data.bpms[step.id] = Number(e.target.value) || step.defaultBpm;
+          saveDayData(currentDay, data);
+        });
+      }
+      wrap.appendChild(card);
+    });
+
+    const memoEl = document.getElementById("dayMemo");
+    memoEl.value = data.memo || "";
+    memoEl.oninput = () => {
+      data.memo = memoEl.value;
+      saveDayData(currentDay, data);
+    };
+    updateStreak();
+  }
+
+  // AudioContext
+  let audioCtx = null;
+  function getAudio() {
+    if (audioCtx) return audioCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (_) { return null; }
+    return audioCtx;
+  }
+  function beep(freq, dur) {
+    const ctx = getAudio(); if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(()=>{});
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+  }
+
+  // Metronome
+  let bpm = 65, metroTimer = null, beatIdx = 0;
+  const bpmValEl = document.getElementById("bpmVal");
+  const metroBtn = document.getElementById("metroBtn");
+  const dots = Array.from(document.querySelectorAll("#beatDots .beat-dot"));
+  function tickMetro() {
+    dots.forEach((d,i) => { d.classList.toggle("on", i===beatIdx); d.classList.toggle("first", i===0 && beatIdx===0); });
+    beep(beatIdx===0 ? 980 : 680, 0.06);
+    beatIdx = (beatIdx + 1) % 4;
+  }
+  function startMetro() {
+    if (metroTimer) clearInterval(metroTimer);
+    beatIdx = 0; tickMetro();
+    metroTimer = setInterval(tickMetro, Math.round(60000 / bpm));
+    metroBtn.textContent = "■ 정지"; metroBtn.classList.add("running");
+  }
+  function stopMetro() {
+    if (metroTimer) clearInterval(metroTimer);
+    metroTimer = null;
+    dots.forEach(d => d.classList.remove("on","first"));
+    metroBtn.textContent = "▶ 시작"; metroBtn.classList.remove("running");
+  }
+  metroBtn.addEventListener("click", () => metroTimer ? stopMetro() : startMetro());
+  document.getElementById("bpmDown").addEventListener("click", () => { bpm = Math.max(40, bpm-5); bpmValEl.textContent = bpm; if (metroTimer) startMetro(); });
+  document.getElementById("bpmUp").addEventListener("click", () => { bpm = Math.min(180, bpm+5); bpmValEl.textContent = bpm; if (metroTimer) startMetro(); });
+
+  // Chords SVG
+  function buildChordSvg(ch) {
+    const w=132, h=136, x0=24, y0=26, cw=18, rh=20;
+    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+    if (ch.startFret > 1) svg += `<text x="6" y="${y0+14}" font-size="11" font-weight="700" fill="currentColor">${ch.startFret}fr</text>`;
+    else svg += `<line x1="${x0}" y1="${y0}" x2="${x0+cw*5}" y2="${y0}" stroke="currentColor" stroke-width="3.5" />`;
+    for (let r=0; r<=4; r++) svg += `<line x1="${x0}" y1="${y0+r*rh}" x2="${x0+cw*5}" y2="${y0+r*rh}" stroke="var(--border)" stroke-width="1.5" />`;
+    for (let s=0; s<6; s++) svg += `<line x1="${x0+s*cw}" y1="${y0}" x2="${x0+s*cw}" y2="${y0+rh*4}" stroke="var(--muted)" stroke-width="${s<2?2:1.3}" />`;
+    if (ch.barre) {
+      const y = y0 + (ch.barre.fret - ch.startFret)*rh + rh/2;
+      svg += `<line x1="${x0+ch.barre.from*cw}" y1="${y}" x2="${x0+ch.barre.to*cw}" y2="${y}" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" opacity="0.88" />`;
+    }
+    for (let s=0; s<6; s++) {
+      const x = x0 + s*cw, f = ch.frets[s];
+      if (f === -1) svg += `<text x="${x}" y="${y0-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">×</text>`;
+      else if (f === 0) svg += `<circle cx="${x}" cy="${y0-11}" r="4.5" fill="none" stroke="var(--text)" stroke-width="1.5" />`;
+      else {
+        const y = y0 + (f - ch.startFret)*rh + rh/2;
+        svg += `<circle cx="${x}" cy="${y}" r="8" fill="var(--accent)" />`;
+        if (ch.fingers[s]) svg += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${ch.fingers[s]}</text>`;
+      }
+    }
+    return svg + `</svg>`;
+  }
+  function strumChord(freqs) {
+    const ctx = getAudio(); if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(()=>{});
+    let delay = 0;
+    freqs.forEach(freq => {
+      if (!freq) return;
+      const start = ctx.currentTime + delay;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.linearRampToValueAtTime(0.11, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
+      o.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + 0.92);
+      delay += 0.035;
+    });
+  }
+
+  function renderChords() {
+    const grid = document.getElementById("chordGrid");
+    grid.innerHTML = "";
+    CHORDS.forEach(ch => {
+      const card = document.createElement("div");
+      card.className = "chord-card";
+      card.innerHTML = `<div class="chord-name">${ch.name}</div><div class="chord-sub">${ch.sub}</div>${buildChordSvg(ch)}`;
+      card.addEventListener("click", () => strumChord(ch.freqs));
+      grid.appendChild(card);
+    });
+    const strip = document.getElementById("todayChordStrip");
+    strip.innerHTML = "";
+    CHORDS.slice(0, 5).forEach(ch => {
+      const box = document.createElement("div");
+      box.className = "chord-mini";
+      box.innerHTML = `<div style="font-weight:800; font-size:15px; margin-bottom:2px;">${ch.name}</div>` +
+        buildChordSvg(ch).replace('width="132" height="136"', 'width="102" height="106"');
+      box.addEventListener("click", () => strumChord(ch.freqs));
+      strip.appendChild(box);
+    });
+    document.getElementById("progressionBox").innerHTML =
+      `<div style="font-weight:700; margin-bottom:4px; color:var(--accent);">🎸 곡 전체 연주 코드 흐름 (83마디)</div>` +
+      PROGRESSION.map(p => `<div><b>${p.part}:</b> <span style="font-family:var(--mono); font-size:12px;">${p.chords}</span></div>`).join("");
+  }
+
+  // TOC
+  function renderToc() {
+    const list = document.getElementById("tocList");
+    list.innerHTML = "";
+    let doneDays = 0;
+    BOOK_30.forEach(item => {
+      const d = loadDayData(item.d);
+      const cnt = d.done ? Object.values(d.done).filter(Boolean).length : 0;
+      if (cnt >= 4) doneDays++;
+      const row = document.createElement("div");
+      row.className = "toc-item" + (item.d === currentDay ? " active" : "") + (cnt >= 4 ? " done" : "");
+      row.innerHTML = `
+        <div>
+          <div style="font-weight:700; font-size:14px;">Day ${item.d} · ${item.m.split(" (")[0]}</div>
+          <div style="font-size:12px; color:var(--muted);">${item.b.split(" (")[0]} · ${item.w365}</div>
+        </div>
+        <span class="chip ${cnt>=4?"hi":""}">${cnt}/4</span>
+      `;
+      row.addEventListener("click", () => {
+        currentDay = item.d;
+        localStorage.setItem("gc_current_day", String(currentDay));
+        switchTab("today");
+        renderPage();
+      });
+      list.appendChild(row);
+    });
+    document.getElementById("tocCount").textContent = `${doneDays} / 30일 완료`;
+  }
+
+  // History Calendar
+  let selCal = getTodayKey();
+  function renderHistory() {
+    const todayKey = getTodayKey();
+    const [y, m] = todayKey.split("-").map(Number);
+    document.getElementById("calTitle").textContent = `${y}년 ${m}월`;
+    const firstDow = new Date(y, m-1, 1).getDay();
+    const lastDay = new Date(y, m, 0).getDate();
+    const grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+    ["일","월","화","수","목","금","토"].forEach(d => {
+      const el = document.createElement("div"); el.className = "cal-dow"; el.textContent = d; grid.appendChild(el);
+    });
+    for (let i=0; i<firstDow; i++) {
+      const e = document.createElement("div"); e.className = "cal-day empty"; grid.appendChild(e);
+    }
+    let mCnt = 0;
+    for (let day=1; day<=lastDay; day++) {
+      const dk = `${y}-${String(m).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      let rec = null;
+      try { rec = JSON.parse(localStorage.getItem("gc_cal_" + dk) || "null"); } catch (_) {}
+      const cnt = rec && rec.done ? Object.values(rec.done).filter(Boolean).length : 0;
+      if (cnt > 0) mCnt++;
+      const cell = document.createElement("div");
+      cell.className = "cal-day" + (dk===todayKey?" today":"") + (dk===selCal?" sel":"") + (cnt>=4?" has-done":cnt>0?" partial":"");
+      cell.innerHTML = `<span>${day}</span>${cnt>0?'<span class="cal-dot"></span>':''}`;
+      cell.addEventListener("click", () => { selCal = dk; renderHistory(); });
+      grid.appendChild(cell);
+    }
+    document.getElementById("calSummary").textContent = `이번 달 ${mCnt}일 연습`;
+
+    let sRec = null;
+    try { sRec = JSON.parse(localStorage.getItem("gc_cal_" + selCal) || "null"); } catch (_) {}
+    const cnt = sRec && sRec.done ? Object.values(sRec.done).filter(Boolean).length : 0;
+    document.getElementById("logDetail").innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">
+          <span>${formatKoreanDate(selCal)} ${sRec && sRec.dayNum ? `(Day ${sRec.dayNum})` : ""}</span>
+          <span style="color:var(--accent);">${cnt} / 4 완료</span>
+        </div>
+        <div class="sub">${sRec && sRec.memo ? "📝 " + sRec.memo : "기록된 메모가 없어요."}</div>
+      </div>
+    `;
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    ["today","chords","toc","history"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== name));
+    if (name === "toc") renderToc();
+    if (name === "history") renderHistory();
+  }
+  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  document.getElementById("openChordsTab").addEventListener("click", () => switchTab("chords"));
+
+  renderChords();
+  renderPage();
+})();
+</script>
+</body>
+</html>
