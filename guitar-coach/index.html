@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>기타 코치 · 매일 한 페이지</title>
+<title>기타 코치 365 · 매일 한 페이지</title>
 <style>
   :root {
     --bg: #f5f6fa;
@@ -66,7 +66,7 @@
     padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
   }
 
-  /* Day Pager Bar */
+  /* Pager */
   .pager {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -79,15 +79,15 @@
   }
   .pager-btn:disabled { opacity: 0.4; cursor: default; }
   .pager-select {
-    flex: 1; max-width: 420px; padding: 8px 12px; border-radius: 10px;
+    flex: 1; max-width: 440px; padding: 8px 12px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     font-family: var(--sans); font-size: 14px; font-weight: 700; text-align: center;
   }
 
   .grid-top { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
   .routine-grid { display: flex; flex-direction: column; gap: 12px; }
-  @media (min-width: 760px) {
-    .grid-top { grid-template-columns: 1.15fr 0.85fr; }
+  @media (min-width: 780px) {
+    .grid-top { grid-template-columns: 1.2fr 0.8fr; }
     .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   }
 
@@ -95,15 +95,28 @@
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
   }
-  .progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; }
   .progress-label { font-weight: 700; font-size: 14px; }
   .progress-val { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
   .bar-bg { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
   .bar-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
 
-  .book-box {
-    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-    background: var(--surface-2); font-size: 13px; line-height: 1.55;
+  /* Video Embed */
+  .video-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: 12px; overflow: hidden; background: #000; margin-top: 10px;
+  }
+  .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video-empty {
+    margin-top: 10px; padding: 14px; border-radius: 12px;
+    background: var(--surface-2); font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .yt-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 999px; background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text); font-size: 12.5px; font-weight: 700;
+    text-decoration: none;
   }
 
   /* Metronome */
@@ -176,6 +189,17 @@
     background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;
   }
 
+  /* Complete & Next button */
+  .complete-bar {
+    margin-top: 14px; display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .btn-complete-next {
+    width: 100%; padding: 13px 18px; border-radius: 14px; border: none;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 800;
+    cursor: pointer; box-shadow: var(--shadow);
+  }
+
   /* Chords & Memo */
   .chord-strip {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-bottom: 12px;
@@ -198,7 +222,7 @@
     font-family: var(--sans); font-size: 14px; resize: vertical;
   }
 
-  /* History & Curriculum List */
+  /* History & TOC */
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
   .cal-dow { font-size: 11px; color: var(--muted); font-weight: 700; padding-bottom: 4px; }
   .cal-day {
@@ -241,49 +265,62 @@
 <div class="app">
   <header class="top">
     <div class="title-wrap">
-      <h1>🎸 기타 코치 <span id="dayBadge" class="chip hi">Day 1 / 30</span></h1>
+      <h1>🎸 기타 코치 365 <span id="weekBadge" class="chip hi">1주차 / 52주</span></h1>
       <div class="sub" id="todayLabel">오늘의 60분 연습</div>
     </div>
     <div class="streak-pill" id="streakPill">🔥 누적 0일</div>
   </header>
 
-  <!-- TAB 1: DAILY PAGE -->
+  <!-- TAB 1: WEEKLY PAGE -->
   <section id="tab-today">
     <div class="pager">
-      <button class="pager-btn" id="prevDayBtn">◀ 이전</button>
-      <select class="pager-select" id="daySelect" aria-label="일차 선택"></select>
-      <button class="pager-btn" id="nextDayBtn">다음 ▶</button>
+      <button class="pager-btn" id="prevWeekBtn">◀ 이전 주</button>
+      <select class="pager-select" id="weekSelect" aria-label="주차 선택"></select>
+      <button class="pager-btn" id="nextWeekBtn">다음 주 ▶</button>
     </div>
 
     <div class="grid-top">
       <div class="card">
         <div class="progress-row">
-          <span class="progress-label">이 페이지 완료율</span>
-          <span class="progress-val" id="progText">0 / 4 완료</span>
+          <span class="progress-label" id="videoTitle">1주차 레슨 영상</span>
+          <a class="yt-link" id="ytExtLink" target="_blank" rel="noopener">▶ 유튜브로 열기</a>
         </div>
-        <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
-        <div class="book-box" id="bookBox"></div>
+        <div id="videoArea"></div>
       </div>
 
       <div class="card metro">
-        <div class="metro-head">
-          <span style="font-size:14px; font-weight:700;">🥁 미니 메트로놈</span>
-          <div class="beats" id="beatDots">
-            <span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span>
+        <div>
+          <div class="progress-row">
+            <span class="progress-label">이 주차 완료율</span>
+            <span class="progress-val" id="progText">0 / 4 완료</span>
           </div>
+          <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
+          <div id="weekSummaryBox" style="margin-top:10px; font-size:13px; color:var(--muted); line-height:1.5;"></div>
         </div>
-        <div class="metro-ctrl">
-          <div class="bpm-box">
-            <button class="btn-icon" id="bpmDown">−</button>
-            <span class="bpm-num" id="bpmVal">65</span>
-            <button class="btn-icon" id="bpmUp">+</button>
+        <div style="border-top:1px dashed var(--border); padding-top:10px;">
+          <div class="metro-head" style="margin-bottom:8px;">
+            <span style="font-size:14px; font-weight:700;">🥁 미니 메트로놈</span>
+            <div class="beats" id="beatDots">
+              <span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span><span class="beat-dot"></span>
+            </div>
           </div>
-          <button class="btn-play" id="metroBtn">▶ 시작</button>
+          <div class="metro-ctrl">
+            <div class="bpm-box">
+              <button class="btn-icon" id="bpmDown">−</button>
+              <span class="bpm-num" id="bpmVal">65</span>
+              <button class="btn-icon" id="bpmUp">+</button>
+            </div>
+            <button class="btn-play" id="metroBtn">▶ 시작</button>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="routine-grid" id="routineList"></div>
+
+    <div class="complete-bar">
+      <button class="btn-complete-next" id="completeNextBtn">✓ 이번 주차 연습 완료하고 다음 주차로 넘어가기 ▶</button>
+    </div>
 
     <div class="card" style="margin-top:14px;">
       <div class="progress-row" style="margin-bottom:6px;">
@@ -296,8 +333,8 @@
     </div>
 
     <div class="card" style="margin-top:14px;">
-      <h3 style="margin:0 0 8px; font-size:15px;">📝 이 날의 연습 메모</h3>
-      <textarea class="memo-box" id="dayMemo" placeholder="예: 70 BPM까지 깔끔함. A → Am 바꿀 때 1번 손가락이 자꾸 뜸."></textarea>
+      <h3 style="margin:0 0 8px; font-size:15px;">📝 이 주차 연습 메모</h3>
+      <textarea class="memo-box" id="weekMemo" placeholder="예: 70 BPM까지 깔끔함. A → Am 바꿀 때 1번 손가락이 자꾸 뜸."></textarea>
     </div>
   </section>
 
@@ -321,14 +358,14 @@
     </div>
   </section>
 
-  <!-- TAB 3: TOC (30일 & 365일 목차) -->
+  <!-- TAB 3: 52 WEEKS TOC -->
   <section id="tab-toc" class="hidden">
     <div class="card" style="margin-bottom:12px;">
       <div class="progress-row" style="margin-bottom:4px;">
-        <span class="progress-label">📚 『기초 기타 트레이닝 30일』 전체 목차</span>
-        <span class="sub" id="tocCount">0 / 30일 완료</span>
+        <span class="progress-label">📚 『기타 기초 트레이닝 365일』 52주 목차</span>
+        <span class="sub" id="tocCount">0 / 52주 완료</span>
       </div>
-      <div class="sub">원하는 Day를 누르면 바로 그 페이지로 이동해요.</div>
+      <div class="sub">▶ 영상 아이콘이 붙은 1~13주차는 유튜브 강의가 바로 연결돼요.</div>
     </div>
     <div class="toc-list" id="tocList"></div>
   </section>
@@ -358,44 +395,68 @@
 <nav class="tabs" aria-label="메뉴">
   <button class="tab-btn active" data-tab="today"><span class="tab-ico">🎸</span>오늘 연습</button>
   <button class="tab-btn" data-tab="chords"><span class="tab-ico">🎼</span>코드·운지</button>
-  <button class="tab-btn" data-tab="toc"><span class="tab-ico">📚</span>30일 목차</button>
+  <button class="tab-btn" data-tab="toc"><span class="tab-ico">📚</span>365 목차</button>
   <button class="tab-btn" data-tab="history"><span class="tab-ico">📅</span>연습 이력</button>
 </nav>
 
 <script>
 (function () {
-  // 미야와키 토시로 『기초 기타 트레이닝 30일 초보자편』 1~30일 실제 목차 + 『365일』 연계 주차 + 넬 Lights Out 진도
-  const BOOK_30 = [
-    { d:1,  m:"기본적인 다운 피킹 (Track 01)", b:"TAB 악보 읽는 방법 (Track 02)", w365:"1주 · 각 손가락 독립", song:"〈Lights Out〉 5종 코드(E·A·Am·B·C#m) 폼 익히기" },
-    { d:2,  m:"얼터네이트 피킹 (Track 03)", b:"기타 악보 읽는 방법 (Track 04)", w365:"2주 · 얼터네이트 피킹 기본", song:"〈Lights Out〉 E → A → Am 전환 천천히" },
-    { d:3,  m:"5~6번 줄 크로매틱 프레이즈 (Track 05)", b:"음표의 길이 이해하기 (Track 06)", w365:"3주 · 전 줄 세로 이동", song:"〈Lights Out〉 19~26마디 0.5배속 스트로크" },
-    { d:4,  m:"모든 줄 메커니컬 이동 (Track 07)", b:"셋잇단음표 정확히 연주 (Track 08)", w365:"4주 · 메커니컬 가로 이동", song:"〈Lights Out〉 19~34마디 A→Am 차용 구간 집중" },
-    { d:5,  m:"메커니컬한 줄 이동 트레이닝 (Track 09)", b:"붙임줄 음표 연주하기 (Track 10)", w365:"9주 · 줄 뛰어넘기 피킹", song:"〈Lights Out〉 벌스(19~42마디) 연결 연습" },
-    { d:6,  m:"줄 뛰어넘기 포함 피킹 (Track 11)", b:"코드 폼 익히기 (1) (Track 12)", w365:"25주 · 빠른 코드 체인지", song:"〈Lights Out〉 B5/B 코드 전환 집중" },
-    { d:7,  m:"코드 신속 변환 연습 (1) (Track 13)", b:"코드 폼 익히기 (2) (Track 14)", w365:"25주 · 코드 전환", song:"〈Lights Out〉 벌스 전체 0.7배속 완주" },
-    { d:8,  m:"코드 신속 변환 연습 (2) (Track 15)", b:"코드 폼 익히기 (3) (Track 16)", w365:"11주 · 각종 뮤트 마스터", song:"〈Lights Out〉 브릿지 43~49마디 아르페지오 시작" },
-    { d:9,  m:"코드 신속 변환 연습 (3) (Track 17)", b:"셋잇단음표 단음 프레이즈 (Track 18)", w365:"11주 · 뮤트 응용", song:"〈Lights Out〉 브릿지 F#m7 · E7 연결" },
-    { d:10, m:"쉼표에서 음 멈추는 트레이닝 (Track 19)", b:"셋잇단음표 코드 연주 (Track 20)", w365:"40주 · 쉼표 살린 커팅", song:"〈Lights Out〉 코러스(50~58마디) C#m7-E-Am" },
-    { d:11, m:"개방현 코드에서 음 멈추기 (Track 21)", b:"셔플 비트 연주하기 (Track 22)", w365:"37~38주 · 바운스/셔플", song:"〈Lights Out〉 인입~코러스(1~58마디) 이어 치기" },
-    { d:12, m:"코드 아르페지오 기본편 (Track 23)", b:"C메이저 스케일 파악 (1) (Track 24)", w365:"5주 · 메이저 스케일", song:"〈Lights Out〉 아르페지오 클린 톤 다듬기" },
-    { d:13, m:"코드 아르페지오 응용편 (Track 25)", b:"C메이저 스케일 파악 (2) (Track 26)", w365:"7주 · 스케일 7포지션", song:"〈Lights Out〉 솔로(59~66마디) 12~19프렛 맛보기" },
-    { d:14, m:"해머링 & 풀링 기본 (Track 27)", b:"C메이저 스케일 파악 (3) (Track 28)", w365:"6주 · 해머링 & 풀링 특훈", song:"〈Lights Out〉 솔로 앞부분 0.5배속" },
-    { d:15, m:"해머링 & 풀링 응용 (Track 29)", b:"C메이저 스케일 파악 (4) (Track 30)", w365:"33주 · 레가토 주법", song:"〈Lights Out〉 솔로 59~70마디 연결" },
-    { d:16, m:"슬라이드 주법 연습 (Track 31)", b:"C메이저 스케일 파악 (5) (Track 32)", w365:"12주 · 부드러운 조인트", song:"〈Lights Out〉 솔로 71~82마디 연결" },
-    { d:17, m:"얼터네이트 유지 줄 이동 (Track 33)", b:"C메이저 스케일 파악 (6) (Track 34)", w365:"30주 · 인사이드/아웃사이드 피킹", song:"〈Lights Out〉 솔로 전체 0.6배속" },
-    { d:18, m:"얼터네이트 전 줄 왕복 (Track 35)", b:"C메이저 스케일 파악 (7) (Track 36)", w365:"31주 · 피킹 스피드 업", song:"〈Lights Out〉 솔로 전체 0.75배속" },
-    { d:19, m:"헛 피킹 들어간 얼터네이트 (Track 37)", b:"쉼표 활용 리듬 트레이닝 (Track 38)", w365:"23주 · 뒷박 느끼기", song:"〈Lights Out〉 벌스+코러스+솔로 0.75배속" },
-    { d:20, m:"조인트 트레이닝 (1) (Track 39)", b:"8분음표 & 셋잇단음표 (Track 40)", w365:"21주 · 음표 혼재 리듬", song:"〈Lights Out〉 리듬 흔들리는 마디 집중 보완" },
-    { d:21, m:"조인트 트레이닝 (2) (Track 41)", b:"2박자 셋잇단음표 연주 (Track 42)", w365:"24주 · 메트로놈 활용", song:"〈Lights Out〉 0.85배속 완주 도전" },
-    { d:22, m:"손가락 벌리는 스트레치 (Track 43)", b:"A마이너 펜타토닉 (Track 44)", w365:"10주 · 스트레치 훈련", song:"〈Lights Out〉 하이프렛 운지 정확도 다듬기" },
-    { d:23, m:"정확한 1음 초킹(벤딩) (Track 45)", b:"A마이너 펜타 포지션 확장 (Track 46)", w365:"16주 · 초킹 엑서사이즈", song:"〈Lights Out〉 솔로 뉘앙스·비브라토 넣기" },
-    { d:24, m:"정확한 반음 초킹 (Track 47)", b:"펜타토닉 모든 포지션 (Track 48)", w365:"17~18주 · 비브라토 + 펜타", song:"〈Lights Out〉 원곡(1배속) 맞춰 치기 시작" },
-    { d:25, m:"다양한 초킹 (Track 49)", b:"솔페주 (1) (Track 50)", w365:"20주 · 다양한 초킹", song:"〈Lights Out〉 1배속 완주 연습 (1)" },
-    { d:26, m:"코드 커팅 주법 (Track 51)", b:"솔페주 (2) (Track 52)", w365:"26주 · 코드 커팅", song:"〈Lights Out〉 1배속 완주 연습 (2)" },
-    { d:27, m:"단음 커팅 주법 (Track 53)", b:"솔페주 (3) (Track 54)", w365:"27주 · 단음 커팅", song:"〈Lights Out〉 녹음해서 직접 들어보기" },
-    { d:28, m:"피킹 스피드 업 (1) (Track 55)", b:"코드 폼 늘리기 (1) (Track 56)", w365:"32주 · 속주 기초", song:"〈Lights Out〉 약한 구간만 집중 클리닉" },
-    { d:29, m:"피킹 스피드 업 (2) (Track 57)", b:"코드 폼 늘리기 (2) (Track 58)", w365:"35~36주 · 스케일 응용", song:"〈Lights Out〉 원곡 틀고 처음부터 끝까지" },
-    { d:30, m:"운지 스피드 업 (Track 59)", b:"생략형 코드 폼 (Track 60)", w365:"52주 종합 점검", song:"〈Lights Out〉 완곡 기념! 다음 목표곡 선정" }
+  const PLAYLIST_ID = "PLy5UkQNq4qIfpPNyVcfOzvyBZGAadsV2t";
+
+  // 1~13주차: 실제 유튜브 재생목록 영상 ID + 14~52주차: 책 52주 목차 전체
+  const WEEKS_365 = [
+    { w:1,  yt:"QG3fXcAU070", title:"각 손가락이 독립해서 움직이도록 하는 트레이닝", song:"〈Lights Out〉 5종 코드(E·A·Am·B·C#m) 폼 익히기" },
+    { w:2,  yt:"5BxAb23tk_A", title:"얼터네이트 피킹의 기본 동작", song:"〈Lights Out〉 E → A → Am 코드 전환 천천히" },
+    { w:3,  yt:"pu-kCsdZODg", title:"모든 줄을 종이동(세로)하는 트레이닝", song:"〈Lights Out〉 19~26마디 0.5배속 스트로크" },
+    { w:4,  yt:"NpNo8_mo5w0", title:"메커니컬하게 횡이동(가로)하는 트레이닝", song:"〈Lights Out〉 19~34마디 A→Am 차용 구간 집중" },
+    { w:5,  yt:"p8jnkQY751U", title:"메이저 스케일의 빈출 포지션", song:"〈Lights Out〉 벌스(19~42마디) 연결 연습" },
+    { w:6,  yt:"bz6Hj93o6bA", title:"해머링 & 풀링 특훈!", song:"〈Lights Out〉 B5/B · C#m 바레 전환 집중" },
+    { w:7,  yt:"z8KIXrYXSvU", title:"메이저 스케일의 7포지션", song:"〈Lights Out〉 벌스 전체 0.7배속 완주" },
+    { w:8,  yt:"d8DaeTd-G2s", title:"손가락 독립성을 단련하는 메커니컬", song:"〈Lights Out〉 브릿지 43~49마디 아르페지오" },
+    { w:9,  yt:"48FK1GyDQ7M", title:"줄 건너뛰기(스킵) 피킹", song:"〈Lights Out〉 브릿지 F#m7 · E7 연결" },
+    { w:10, yt:"vJZWl_2J5Wc", title:"스트레치력을 향상시키는 트레이닝", song:"〈Lights Out〉 코러스(50~58마디) C#m7-E-Am" },
+    { w:11, yt:"4rtT592xBCg", title:"각종 뮤트를 마스터하자", song:"〈Lights Out〉 인입~코러스(1~58마디) 이어 치기" },
+    { w:12, yt:"Yb3QMcBL3aw", title:"스무스한 조인트를 마스터하자", song:"〈Lights Out〉 솔로(59~66마디) 12~19프렛 맛보기" },
+    { w:13, yt:"4ioxA8M21pY", title:"다이내믹스 컨트롤", song:"〈Lights Out〉 솔로 59~70마디 강약 조절" },
+    { w:14, yt:"", title:"마이너 펜타토닉 기본 포지션", song:"〈Lights Out〉 솔로 71~82마디 연결" },
+    { w:15, yt:"", title:"다양한 포지션에서의 마이너 펜타", song:"〈Lights Out〉 솔로 전체 0.6배속" },
+    { w:16, yt:"", title:"초킹(벤딩) 엑서사이즈", song:"〈Lights Out〉 솔로 전체 0.75배속" },
+    { w:17, yt:"", title:"필살! 비브라토 도장", song:"〈Lights Out〉 솔로 뉘앙스·비브라토 넣기" },
+    { w:18, yt:"", title:"초킹 + 펜타의 왕도 프레이즈", song:"〈Lights Out〉 0.85배속 전곡 완주 도전" },
+    { w:19, yt:"", title:"다양한 키에서의 마이너 펜타", song:"〈Lights Out〉 원곡(1배속) 맞춰 치기 시작" },
+    { w:20, yt:"", title:"다양한 초킹을 구사하기", song:"〈Lights Out〉 약한 마디만 4마디 루프 클리닉" },
+    { w:21, yt:"", title:"음표가 혼재된 프레이즈 치기", song:"〈Lights Out〉 원곡 1배속 완주" },
+    { w:22, yt:"", title:"리듬 어긋남 방지 트레이닝", song:"〈Lights Out〉 녹음해서 박자 점검하기" },
+    { w:23, yt:"", title:"리듬의 뒷박(우라) 느끼기", song:"다음 목표곡 리프 탐색 시작" },
+    { w:24, yt:"", title:"메트로놈을 활용한 트레이닝", song:"메트로놈만으로 곡 전체 반주 없이 쳐보기" },
+    { w:25, yt:"", title:"빠른 코드 체인지 트레이닝", song:"오픈·바레 코드 전환 속도 20% 올리기" },
+    { w:26, yt:"", title:"코드 커팅 트레이닝", song:"리듬 기타 커팅 주법 적용해 보기" },
+    { w:27, yt:"", title:"단음 커팅 트레이닝", song:"펑키한 단음 리프 도전" },
+    { w:28, yt:"", title:"커팅 바리에이션 습득", song:"16비트 스트로크 리듬 다지기" },
+    { w:29, yt:"", title:"임팩트 대! 초퍼 주법", song:"뮤트와 어택감 살리기" },
+    { w:30, yt:"", title:"인사이드 & 아웃사이드 피킹", song:"줄 이동 피킹 효율 높이기" },
+    { w:31, yt:"", title:"피킹 스피드 업", song:"16분음표 얼터네이트 BPM 올리기" },
+    { w:32, yt:"", title:"속주 특훈 주간", song:"짧은 3연음·16비트 릭 반복" },
+    { w:33, yt:"", title:"레가토 주법 (해머링·풀링)", song:"피킹 최소화하고 왼손 힘으로 연결하기" },
+    { w:34, yt:"", title:"도리안 & 믹솔리디안 스케일", song:"모드 스케일 사운드 맛보기" },
+    { w:35, yt:"", title:"마이너 펜타에 텐션 더하기", song:"블루 노트·9th 음 섞어 보기" },
+    { w:36, yt:"", title:"메이저 & 마이너 펜타 구분 사용", song:"반주 코드에 맞춰 솔로 즉흥 연주" },
+    { w:37, yt:"", title:"바운스(셔플) 리듬 피킹", song:"스윙감 있는 8비트 연습" },
+    { w:38, yt:"", title:"셔플 비트 체득하기", song:"블루스 셔플 반주 따라 치기" },
+    { w:39, yt:"", title:"블루스 정석 배킹 패턴", song:"12마디 블루스 리듬 완주" },
+    { w:40, yt:"", title:"쉼표를 살린 커팅", song:"여백과 뮤트 타이밍 다듬기" },
+    { w:41, yt:"", title:"하모닉스 테크닉", song:"내추럴·피킹 하모닉스 연습" },
+    { w:42, yt:"", title:"피킹 정밀도 한 단계 높이기", song:"약한 손가락(약지·소지) 집중 보강" },
+    { w:43, yt:"", title:"스윕 피킹 입문", song:"3줄 트라이어드 아르페지오 스윕" },
+    { w:44, yt:"", title:"핑거피킹을 섞은 하이브리드 피킹", song:"피크 + 중지/약지 동시 연주" },
+    { w:45, yt:"", title:"다양한 박자(변박) 연주하기", song:"3/4, 6/8, 5/4 박자 리듬 익히기" },
+    { w:46, yt:"", title:"장르별 특유 리듬 익히기", song:"록·모던록·메탈 리듬 비교 연주" },
+    { w:47, yt:"", title:"스케일 체인지 도전", song:"코드 진행 따라 스케일 바꿔 치기" },
+    { w:48, yt:"", title:"코드를 의식한 프레이징", song:"코드톤 타겟팅 솔로 연습" },
+    { w:49, yt:"", title:"재지한 스케일", song:"메이저7·마이너7 아르페지오" },
+    { w:50, yt:"", title:"옥타브 주법 프레이즈", song:"6·4번줄, 5·3번줄 옥타브 이동" },
+    { w:51, yt:"", title:"워킹 베이스 + 컴핑", song:"베이스라인과 코드 동시 반주" },
+    { w:52, yt:"", title:"재즈풍 솔로 기타 · 365일 완주!", song:"1년 완주 기념! 나만의 레퍼토리 녹음" }
   ];
 
   const CHORDS = [
@@ -423,42 +484,40 @@
   }
   function formatKoreanDate(iso) {
     const [y, m, d] = iso.split("-").map(Number);
-    const dt = new Date(y, m - 1, d);
+    const dt = new Date(y, m-1, d);
     return `${m}월 ${d}일 (${["일","월","화","수","목","금","토"][dt.getDay()]})`;
   }
 
-  let currentDay = Number(localStorage.getItem("gc_current_day")) || 1;
-  if (currentDay < 1 || currentDay > 30) currentDay = 1;
+  let currentWeek = Number(localStorage.getItem("gc365_week")) || 1;
+  if (currentWeek < 1 || currentWeek > 52) currentWeek = 1;
 
-  function loadDayData(dNum) {
-    try { return JSON.parse(localStorage.getItem("gc_day_" + dNum) || "null") || { done:{}, bpms:{}, memo:"", date:"" }; }
-    catch (_) { return { done:{}, bpms:{}, memo:"", date:"" }; }
+  function loadWeekData(wNum) {
+    try { return JSON.parse(localStorage.getItem("gc365_w_" + wNum) || "null") || { done:{}, bpms:{}, memo:"" }; }
+    catch (_) { return { done:{}, bpms:{}, memo:"" }; }
   }
-  function saveDayData(dNum, data) {
-    data.date = getTodayKey();
-    localStorage.setItem("gc_day_" + dNum, JSON.stringify(data));
-    // Also mirror to calendar date log
-    localStorage.setItem("gc_cal_" + data.date, JSON.stringify({ dayNum: dNum, done: data.done, bpms: data.bpms, memo: data.memo }));
+  function saveWeekData(wNum, data) {
+    const dk = getTodayKey();
+    localStorage.setItem("gc365_w_" + wNum, JSON.stringify(data));
+    localStorage.setItem("gc_cal_" + dk, JSON.stringify({ weekNum: wNum, done: data.done, bpms: data.bpms, memo: data.memo }));
   }
 
-  // Populate daySelect
-  const daySelect = document.getElementById("daySelect");
-  BOOK_30.forEach(item => {
+  const weekSelect = document.getElementById("weekSelect");
+  WEEKS_365.forEach(item => {
     const opt = document.createElement("option");
-    opt.value = item.d;
-    opt.textContent = `Day ${item.d} · ${item.m.split(" (")[0]}`;
-    daySelect.appendChild(opt);
+    opt.value = item.w;
+    opt.textContent = `${item.w}주차${item.yt ? " ▶" : ""} · ${item.title}`;
+    weekSelect.appendChild(opt);
   });
-  daySelect.addEventListener("change", () => {
-    currentDay = Number(daySelect.value);
-    localStorage.setItem("gc_current_day", String(currentDay));
+  weekSelect.addEventListener("change", () => {
+    currentWeek = Number(weekSelect.value);
+    localStorage.setItem("gc365_week", String(currentWeek));
     renderPage();
   });
-  document.getElementById("prevDayBtn").addEventListener("click", () => {
-    if (currentDay > 1) { currentDay--; localStorage.setItem("gc_current_day", String(currentDay)); renderPage(); }
+  document.getElementById("prevWeekBtn").addEventListener("click", () => {
+    if (currentWeek > 1) { currentWeek--; localStorage.setItem("gc365_week", String(currentWeek)); renderPage(); }
   });
-  document.getElementById("nextDayBtn").addEventListener("click", () => {
-    if (currentDay < 30) { currentDay++; localStorage.setItem("gc_current_day", String(currentDay)); renderPage(); }
+  document.getElementById("nextWeekBtn").addEventListener("click", () => {
+    if (currentWeek < 52) { currentWeek++; localStorage.setItem("gc365_week", String(currentWeek)); renderPage(); }
   });
 
   const timers = {};
@@ -466,12 +525,12 @@
     return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
   }
 
-  function getStepsForDay(info) {
+  function getStepsForWeek(info) {
     return [
-      { id:"muscle", badge:"0~15분 · 『30일』 근육", title: info.m, desc:`메트로놈 BPM 60~75로 천천히 시작해 왼손 힘 빼고 버징 없이 소리 내기`, tip:`연계 『365일』: ${info.w365}`, mins:15, defaultBpm:65, hasBpm:true },
-      { id:"brain",  badge:"15~30분 · 『30일』 두뇌", title: info.b, desc:`이론/코드 폼/리듬을 눈으로 확인하고 기타 지판에서 직접 짚어 보기`, tip:`단순 암기보다 귀로 음의 느낌을 같이 익히면 훨씬 오래 남아요.`, mins:15, defaultBpm:60, hasBpm:true },
-      { id:"song",   badge:"30~55분 · 실전 목표곡", title: info.song, desc:`넬 〈Lights Out〉 (E Major · 74 BPM) 프렛 코치 켜고 느린 배속부터 반복`, tip:`안 되는 마디만 4마디씩 끊어서 5번 연속 성공할 때까지!`, mins:25, defaultBpm:74, hasBpm:true },
-      { id:"cool",   badge:"55~60분 · 마무리", title:"완곡 레퍼토리 1곡 연주", desc:"데프톤즈 〈My Own Summer〉 · 린킨파크 〈One Step Closer〉 · 넬 〈1:03〉 중 1곡", tip:"기분 좋게 한 곡 치고 마무리해야 내일도 기타를 잡고 싶어져요.", mins:5, hasBpm:false }
+      { id:"video",  badge:"0~15분 · 『365일』 영상 + 교재", title:`${info.w}주차: ${info.title}`, desc:"위 유튜브 시범 영상 보면서 교재 프레이즈를 메트로놈에 맞춰 천천히 따라 치기", tip:"처음엔 60 BPM에서 손가락 힘 빼고 소리 깨끗하게 내는 데 집중!", mins:15, defaultBpm:65, hasBpm:true },
+      { id:"book30", badge:"15~30분 · 『30일』 워밍업", title:"교재 『30일』 1일치 병행", desc:"종이 교재 『30일』 진도에 맞춰 근육·두뇌 트레이닝 1페이지 가볍게 소화하기", tip:"이미 되는 부분은 넘기고, 손이 뻣뻣한 프레이즈만 체크!", mins:15, defaultBpm:65, hasBpm:true },
+      { id:"song",   badge:"30~55분 · 실전 목표곡", title: info.song, desc:"넬 〈Lights Out〉 (E Major · 74 BPM) 프렛 코치 켜고 느린 배속부터 반복", tip:"안 되는 마디만 4마디씩 끊어서 5번 연속 성공할 때까지!", mins:25, defaultBpm:74, hasBpm:true },
+      { id:"cool",   badge:"55~60분 · 마무리", title:"완곡 레퍼토리 1곡 신나게 치기", desc:"데프톤즈 〈My Own Summer〉 · 린킨파크 〈One Step Closer〉 · 넬 〈1:03〉 중 1곡", tip:"기분 좋게 한 곡 치고 마무리해야 내일도 기타를 잡고 싶어져요.", mins:5, hasBpm:false }
     ];
   }
 
@@ -490,24 +549,36 @@
   }
 
   function renderPage() {
-    const info = BOOK_30[currentDay - 1];
-    const data = loadDayData(currentDay);
-    const steps = getStepsForDay(info);
+    const info = WEEKS_365[currentWeek - 1];
+    const data = loadWeekData(currentWeek);
+    const steps = getStepsForWeek(info);
 
-    document.getElementById("dayBadge").textContent = `Day ${info.d} / 30`;
+    document.getElementById("weekBadge").textContent = `${info.w}주차 / 52주`;
     document.getElementById("todayLabel").textContent = `${formatKoreanDate(getTodayKey())} · 퇴근 후 60분 연습`;
-    daySelect.value = String(currentDay);
-    document.getElementById("prevDayBtn").disabled = currentDay <= 1;
-    document.getElementById("nextDayBtn").disabled = currentDay >= 30;
+    weekSelect.value = String(currentWeek);
+    document.getElementById("prevWeekBtn").disabled = currentWeek <= 1;
+    document.getElementById("nextWeekBtn").disabled = currentWeek >= 52;
+
+    // Video
+    document.getElementById("videoTitle").textContent = `🎬 ${info.w}주차 · ${info.title}`;
+    const ext = document.getElementById("ytExtLink");
+    const vArea = document.getElementById("videoArea");
+    if (info.yt) {
+      ext.href = `https://www.youtube.com/watch?v=${info.yt}&list=${PLAYLIST_ID}&index=${info.w}`;
+      ext.textContent = "▶ 유튜브로 열기";
+      vArea.innerHTML = `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${info.yt}?rel=0" title="${info.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+    } else {
+      ext.href = `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`;
+      ext.textContent = "▶ 재생목록 열기";
+      vArea.innerHTML = `<div class="video-empty"><span>14주차 이후는 채널에서 중단되어 <b>종이 교재 『365일』</b>을 보며 진행해요! (교재 핵심 테마와 넬 〈Lights Out〉 진도는 아래에 다 정리해 두었어요.)</span></div>`;
+    }
 
     const doneCnt = steps.filter(s => data.done && data.done[s.id]).length;
     document.getElementById("progText").textContent = `${doneCnt} / ${steps.length} 완료`;
     document.getElementById("progBar").style.width = `${Math.round((doneCnt / steps.length) * 100)}%`;
-
-    document.getElementById("bookBox").innerHTML =
-      `<div><b>📖 『30일』 Day ${info.d}:</b> ${info.m} + ${info.b}</div>` +
-      `<div><b>📘 『365일』 연계:</b> ${info.w365}</div>` +
-      `<div><b>🎸 목표곡 진도:</b> ${info.song}</div>`;
+    document.getElementById("weekSummaryBox").innerHTML =
+      `<div><b>📘 이번 주 테마:</b> ${info.title}</div>` +
+      `<div><b>🎸 목표곡:</b> ${info.song}</div>`;
 
     const wrap = document.getElementById("routineList");
     wrap.innerHTML = "";
@@ -540,7 +611,7 @@
       card.querySelector(".check-btn").addEventListener("click", () => {
         data.done = data.done || {};
         data.done[step.id] = !data.done[step.id];
-        saveDayData(currentDay, data);
+        saveWeekData(currentWeek, data);
         updateStreak();
         renderPage();
       });
@@ -569,20 +640,39 @@
         bpmEl.addEventListener("change", (e) => {
           data.bpms = data.bpms || {};
           data.bpms[step.id] = Number(e.target.value) || step.defaultBpm;
-          saveDayData(currentDay, data);
+          saveWeekData(currentWeek, data);
         });
       }
       wrap.appendChild(card);
     });
 
-    const memoEl = document.getElementById("dayMemo");
+    const nextBtn = document.getElementById("completeNextBtn");
+    if (currentWeek < 52) {
+      nextBtn.textContent = `✓ ${currentWeek}주차 연습 완료하고 ${currentWeek + 1}주차 영상으로 넘어가기 ▶`;
+    } else {
+      nextBtn.textContent = `🏆 52주차 완주 기록 저장하기!`;
+    }
+
+    const memoEl = document.getElementById("weekMemo");
     memoEl.value = data.memo || "";
     memoEl.oninput = () => {
       data.memo = memoEl.value;
-      saveDayData(currentDay, data);
+      saveWeekData(currentWeek, data);
     };
     updateStreak();
   }
+
+  document.getElementById("completeNextBtn").addEventListener("click", () => {
+    const data = loadWeekData(currentWeek);
+    data.done = { video: true, book30: true, song: true, cool: true };
+    saveWeekData(currentWeek, data);
+    if (currentWeek < 52) {
+      currentWeek++;
+      localStorage.setItem("gc365_week", String(currentWeek));
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderPage();
+  });
 
   // AudioContext
   let audioCtx = null;
@@ -699,29 +789,29 @@
   function renderToc() {
     const list = document.getElementById("tocList");
     list.innerHTML = "";
-    let doneDays = 0;
-    BOOK_30.forEach(item => {
-      const d = loadDayData(item.d);
+    let doneWeeks = 0;
+    WEEKS_365.forEach(item => {
+      const d = loadWeekData(item.w);
       const cnt = d.done ? Object.values(d.done).filter(Boolean).length : 0;
-      if (cnt >= 4) doneDays++;
+      if (cnt >= 4) doneWeeks++;
       const row = document.createElement("div");
-      row.className = "toc-item" + (item.d === currentDay ? " active" : "") + (cnt >= 4 ? " done" : "");
+      row.className = "toc-item" + (item.w === currentWeek ? " active" : "") + (cnt >= 4 ? " done" : "");
       row.innerHTML = `
         <div>
-          <div style="font-weight:700; font-size:14px;">Day ${item.d} · ${item.m.split(" (")[0]}</div>
-          <div style="font-size:12px; color:var(--muted);">${item.b.split(" (")[0]} · ${item.w365}</div>
+          <div style="font-weight:700; font-size:14px;">${item.w}주차 ${item.yt ? "▶" : ""} · ${item.title}</div>
+          <div style="font-size:12px; color:var(--muted);">${item.song}</div>
         </div>
         <span class="chip ${cnt>=4?"hi":""}">${cnt}/4</span>
       `;
       row.addEventListener("click", () => {
-        currentDay = item.d;
-        localStorage.setItem("gc_current_day", String(currentDay));
+        currentWeek = item.w;
+        localStorage.setItem("gc365_week", String(currentWeek));
         switchTab("today");
         renderPage();
       });
       list.appendChild(row);
     });
-    document.getElementById("tocCount").textContent = `${doneDays} / 30일 완료`;
+    document.getElementById("tocCount").textContent = `${doneWeeks} / 52주 완료`;
   }
 
   // History Calendar
@@ -761,7 +851,7 @@
     document.getElementById("logDetail").innerHTML = `
       <div class="card">
         <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">
-          <span>${formatKoreanDate(selCal)} ${sRec && sRec.dayNum ? `(Day ${sRec.dayNum})` : ""}</span>
+          <span>${formatKoreanDate(selCal)} ${sRec && sRec.weekNum ? `(${sRec.weekNum}주차)` : ""}</span>
           <span style="color:var(--accent);">${cnt} / 4 완료</span>
         </div>
         <div class="sub">${sRec && sRec.memo ? "📝 " + sRec.memo : "기록된 메모가 없어요."}</div>
