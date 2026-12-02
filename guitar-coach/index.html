@@ -674,23 +674,29 @@
     renderPage();
   });
 
-  // AudioContext
+  // AudioContext (resume 먼저 기다린 뒤 재생 + 기타 플럭 톤)
   let audioCtx = null;
-  function getAudio() {
-    if (audioCtx) return audioCtx;
+  function withAudio(fn) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try { audioCtx = new AC(); } catch (_) { return null; }
-    return audioCtx;
+    if (!AC) return;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch (_) { return; }
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().then(() => fn(audioCtx)).catch(() => {});
+    } else {
+      fn(audioCtx);
+    }
   }
   function beep(freq, dur) {
-    const ctx = getAudio(); if (!ctx) return;
-    if (ctx.state === "suspended") ctx.resume().catch(()=>{});
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "triangle"; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.18, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+    withAudio(ctx => {
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + dur + 0.02);
+    });
   }
 
   // Metronome
@@ -744,19 +750,27 @@
     return svg + `</svg>`;
   }
   function strumChord(freqs) {
-    const ctx = getAudio(); if (!ctx) return;
-    if (ctx.state === "suspended") ctx.resume().catch(()=>{});
-    let delay = 0;
-    freqs.forEach(freq => {
-      if (!freq) return;
-      const start = ctx.currentTime + delay;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "triangle"; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.001, start);
-      g.gain.linearRampToValueAtTime(0.11, start + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
-      o.connect(g); g.connect(ctx.destination); o.start(start); o.stop(start + 0.92);
-      delay += 0.035;
+    withAudio(ctx => {
+      const base = ctx.currentTime + 0.01;
+      let delay = 0;
+      freqs.forEach(freq => {
+        if (!freq) return;
+        const start = base + delay;
+        const o = ctx.createOscillator();
+        const f = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(freq, start);
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(1800, start);
+        f.frequency.exponentialRampToValueAtTime(420, start + 0.9);
+        g.gain.setValueAtTime(0.001, start);
+        g.gain.linearRampToValueAtTime(0.18, start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 1.1);
+        o.connect(f); f.connect(g); g.connect(ctx.destination);
+        o.start(start); o.stop(start + 1.15);
+        delay += 0.04;
+      });
     });
   }
 
