@@ -144,24 +144,6 @@
   "appliedAt": 0
  },
  {
-  "id": "pp-02",
-  "title": "MCHOSE 기계식 키보드 체험단",
-  "platform": "포포몬",
-  "category": "전자기기·IT",
-  "type": "체험단(후기)",
-  "condition": "유튜브 영상 업로드. 7.6만원 상당 제공. 1명 모집.",
-  "mission": "",
-  "missionType": "블로그 후기",
-  "benefit": "MCHOSE 키보드 (7.6만원 상당)",
-  "deadline": "2026-12-09",
-  "url": "https://enjoeat.com/campaign/c/10714912",
-  "memo": "경쟁률 5명 / 1명 (약 5:1) · 유튜브 채널 필요. 영상 제작 부담 있음.",
-  "status": "candidate",
-  "createdAt": 1796298530701,
-  "updatedAt": 1796298530701,
-  "appliedAt": 0
- },
- {
   "id": "dl-01",
   "title": "[쇼핑몰] 키보드 쇼핑몰 체험단",
   "platform": "데일리뷰",
