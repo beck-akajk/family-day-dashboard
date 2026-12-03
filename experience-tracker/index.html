@@ -562,6 +562,20 @@ var CATS  = ['게임기·콘솔','전자기기·IT','생활·식품','기타'];
 var TYPES = ['체험단(후기)','무리뷰 래플·추첨','커뮤니티 이벤트'];
 
 var ST_LABEL = { candidate:'신청 후보', applied:'신청 완료', won:'당첨·진행중', done:'완료' };
+
+/* ---------------------------------------------------------
+   2026-12-04 기준 정비 (한 번만 실행)
+   준규님이 확정한 기준에서 빠진 20건은 이 기기 목록에 남아 있어도 지운다.
+   같은 20건은 candidates.json·구글 시트 ITEMS에서도 빠졌다.
+   --------------------------------------------------------- */
+var K_CURATED = 'et.curated.20261204.v1';
+var CURATED_OUT = ['qz-04','pp-01','cj-01','wpca-01','rv-02','lb-01','sc-01','sc-02',
+  'rv-03','rp-01','ct-01','mb-01','ti-01','rv-04','gm-01','ms-01','ms-02','rv-05','rv-06','lb-02'];
+/* 이미 제출을 마친 건은 후보로 남아 있어도 '신청 완료'로 맞춘다 */
+var CURATED_APPLIED = { 'av-01':1796299872000, 'ev-01':1796305500000, 'ev-02':1796305500000,
+  'ev-03':1796305500000, 'ev-04':1796305500000, 'ev-05':1796305500000, 'ev-06':1796305500000,
+  'ev-07':1796305500000, 'ev-08':1796305500000, 'ev-09':1796305500000, 'ev-10':1796305500000,
+  'ev-11':1796305500000, 'ev-12':1796305500000, 'ev-13':1796305500000 };
 var ST_CLASS = { candidate:'st-cand', applied:'st-applied', won:'st-won', done:'st-done' };
 
 function $(s, r){ return (r||document).querySelector(s); }
@@ -653,6 +667,33 @@ var items = (function(){
   var raw = readLS(K_ITEMS, []);
   return Array.isArray(raw) ? raw.map(normItem) : [];
 })();
+
+function applyCuratedCriteria(){
+  if(readLS(K_CURATED, false)) return 0;
+  var out = {};
+  CURATED_OUT.forEach(function(id){ out[id] = 1; });
+  var before = items.length;
+  items = items.filter(function(it){ return !out[String(it.id || '').toLowerCase()]; });
+  items.forEach(function(it){
+    var id = String(it.id || '').toLowerCase();
+    if(CURATED_APPLIED[id] && it.status === 'candidate'){
+      it.status = 'applied';
+      if(!it.appliedAt) it.appliedAt = CURATED_APPLIED[id];
+    }
+  });
+  var removed = before - items.length;
+  if(removed){
+    var merged = readLS(K_MERGED, []);
+    CURATED_OUT.forEach(function(id){
+      var k = 'i:' + id;
+      if(merged.indexOf(k) < 0) merged.push(k);
+    });
+    writeLS(K_MERGED, merged);
+    writeLS(K_ITEMS, items);
+  }
+  writeLS(K_CURATED, true);
+  return removed;
+}
 
 function save(skipPush){
   writeLS(K_ITEMS, items);
@@ -1228,8 +1269,10 @@ var DEMO_ITEMS = [
    ========================================================= */
 function init(){
   bind();
+  var pruned = applyCuratedCriteria();
   syncTabs();
   renderAll();
+  if(pruned) setTimeout(function(){ toast('새 기준으로 ' + pruned + '건을 정리했어요'); }, 400);
   syncBadgeIdle();
 
   /* 발굴 후보 파일이 있으면 자동으로 합친다 (이미 합친 건은 건너뜀) */

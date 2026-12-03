@@ -5,6 +5,14 @@
 - 앱: https://beck-akajk.github.io/family-day-dashboard/experience-tracker/
 - 구글 시트(창고): https://docs.google.com/spreadsheets/d/1a0n_ytzPD4VLB8ck7-zOIO9Wpj4dhEJbakAysjeB9M4/edit
 
+## 지금 기준 (2026-12-04)
+
+준규님 확정 기준으로 목록을 25건(신청 완료 14 · 후보 11)으로 정리했다.
+
+- 유지: 닌텐도 스위치2·플스5, 부품이 아닌 완제품 전자제품 통 수령(후기형 포함), 만족도·설문으로 네이버페이 등 상품권 주는 이벤트(후기 불필요한 커피·백화점 상품권 포함)
+- 제외: 부품·액세서리·소모품·생활용품·식품, 방문 체험·식당, 원고료형 기자단, 제품 증정 없는 테스트, 마감 지난 건
+- 뺀 20건은 `candidates.json`·시트에서 지웠고, 이미 앱을 쓰던 기기의 `localStorage`에서도 한 번 지운다(`index.html`의 `CURATED_OUT`, `et.curated.20261204.v1`).
+
 ## 구성
 
 | 파일 | 역할 |
@@ -44,3 +52,5 @@
 3. 나온 `/exec` 주소를 앱 오른쪽 위 동기화 버튼 → 주소 칸에 붙여넣고 [저장 & 동기화].
 
 `GET ?action=get&callback=cb` → JSONP로 목록, `POST {items:[...]}` → 시트 `ITEMS` 탭 전체 교체.
+
+> 2026-12-04 기준 정비 뒤에는 시트 `ITEMS` 2~26행이 25건이다. 앱에서 상태를 바꿔 시트로 올리면 이 25건 전체가 다시 쓰이므로, 시트에 직접 행을 더하지 말고 앱이나 `candidates.json`으로 넣는 편이 안전하다.
