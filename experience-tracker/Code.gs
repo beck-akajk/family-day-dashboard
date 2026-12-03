@@ -13,7 +13,7 @@ var SHEET_NAME = 'ITEMS';
 
 var HEADERS = [
   'id', 'status', 'title', 'platform', 'category', 'type',
-  'condition', 'mission', 'deadline', 'url', 'memo',
+  'condition', 'mission', 'missionType', 'benefit', 'deadline', 'url', 'memo',
   'createdAt', 'updatedAt', 'appliedAt', 'wonAt', 'doneAt'
 ];
 

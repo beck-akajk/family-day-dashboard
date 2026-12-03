@@ -191,10 +191,13 @@ svg{display:block;}
 .chip.plat{color:var(--green);background:var(--green-soft);border-color:var(--green-line);}
 .chip.t-lot{color:#A4552E;background:#FCF0E8;border-color:#F5DCCB;}
 .chip.t-com{color:#4A6E8C;background:#EFF5FA;border-color:#DCE9F3;}
+.chip.mt-free{color:#2F6B4F;background:#EDF5F0;border-color:#D6E7DD;}
+.chip.mt-com{color:#4A6E8C;background:#EFF5FA;border-color:#DCE9F3;}
+.chip.mt-blog{color:#A4552E;background:#FCF0E8;border-color:#F5DCCB;}
 .item-line{display:flex;gap:6px;margin-top:7px;font-size:12px;line-height:1.5;color:var(--ink-2);}
 .item-line svg{flex:0 0 auto;width:13px;height:13px;margin-top:2px;stroke:#A3AAA4;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .item-line .lb{flex:0 0 auto;font-weight:700;color:#8B918B;}
-.item-line .tx{min-width:0;}
+.item-line .tx{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .item-actions{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap;}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
@@ -450,8 +453,23 @@ svg{display:block;}
       <input type="text" id="fCondition" maxlength="150" placeholder="구매 없이 댓글 신청 · 블로그 필요 없음">
     </div>
     <div class="field">
-      <label for="fMission">미션</label>
-      <input type="text" id="fMission" maxlength="150" placeholder="간단 후기 3줄 + 사진 2장">
+      <label for="fBenefit">혜택</label>
+      <input type="text" id="fBenefit" maxlength="120" placeholder="사용 제품 1개 (5명 추첨)">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="fMissionType">후기 방식</label>
+        <select id="fMissionType">
+          <option value="">표시 안 함</option>
+          <option>무리뷰</option>
+          <option>커뮤니티 후기</option>
+          <option>블로그 후기</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fMission">미션</label>
+        <input type="text" id="fMission" maxlength="150" placeholder="간단 후기 3줄 + 사진 2장">
+      </div>
     </div>
     <div class="field">
       <label for="fUrl">링크</label>
@@ -611,6 +629,8 @@ function normItem(raw){
     type: TYPES.indexOf(o.type) >= 0 ? o.type : '체험단(후기)',
     condition: String(o.condition || '').slice(0,180),
     mission: String(o.mission || '').slice(0,180),
+    missionType: String(o.missionType || o.mission_type || '').slice(0,20),
+    benefit: String(o.benefit || '').slice(0,140),
     deadline: deadline,
     url: String(o.url || '').slice(0,400),
     status: STATUSES.indexOf(o.status) >= 0 ? o.status : 'candidate',
@@ -709,6 +729,7 @@ var ICON_LINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5"
 var ICON_UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h9.5a4.5 4.5 0 1 1 0 9H8"/><path d="M7.5 5.5 4 9l3.5 3.5"/></svg>';
 var ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16Z"/><path d="M13.5 5.5 18.5 10.5"/></svg>';
 var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
+var ICON_GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M3 8h18v3H3zM12 8v12"/><path d="M8.4 8a2.4 2.4 0 1 1 3.6-2.1L12 8M15.6 8a2.4 2.4 0 1 0-3.6-2.1L12 8"/></svg>';
 
 function actionHTML(it){
   if(it.status === 'candidate'){
@@ -728,6 +749,7 @@ function actionHTML(it){
 
 function cardHTML(it){
   var typeCls = it.type === '무리뷰 래플·추첨' ? ' t-lot' : (it.type === '커뮤니티 이벤트' ? ' t-com' : '');
+  var mtCls = it.missionType === '블로그 후기' ? ' mt-blog' : (it.missionType === '커뮤니티 후기' ? ' mt-com' : (it.missionType === '무리뷰' ? ' mt-free' : ''));
   var h = '<article class="item' + (it.status === 'done' ? ' is-done' : '') + '" data-id="' + esc(it.id) + '">'
     + '<div class="item-top">'
     +   '<span class="pill ' + ST_CLASS[it.status] + '">' + ST_LABEL[it.status] + '</span>'
@@ -737,9 +759,11 @@ function cardHTML(it){
     + '<div class="item-meta">';
   if(it.platform) h += '<span class="chip plat">' + esc(it.platform) + '</span>';
   h += '<span class="chip">' + esc(it.category) + '</span>'
-    +  '<span class="chip' + typeCls + '">' + esc(it.type) + '</span>'
-    + '</div>';
+    +  '<span class="chip' + typeCls + '">' + esc(it.type) + '</span>';
+  if(it.missionType) h += '<span class="chip' + mtCls + '">' + esc(it.missionType) + '</span>';
+  h += '</div>';
   if(it.condition) h += '<p class="item-line">' + ICON_COND + '<span class="lb">조건</span><span class="tx">' + esc(it.condition) + '</span></p>';
+  if(it.benefit)   h += '<p class="item-line">' + ICON_GIFT + '<span class="lb">혜택</span><span class="tx">' + esc(it.benefit) + '</span></p>';
   if(it.mission)   h += '<p class="item-line">' + ICON_MISS + '<span class="lb">미션</span><span class="tx">' + esc(it.mission) + '</span></p>';
   if(it.memo)      h += '<p class="item-line">' + ICON_MISS + '<span class="lb">메모</span><span class="tx">' + esc(it.memo) + '</span></p>';
   h += '<div class="item-actions">'
@@ -859,6 +883,8 @@ function openItemModal(it){
   $('#fType').value     = it ? it.type : '체험단(후기)';
   $('#fCondition').value= it ? it.condition : '';
   $('#fMission').value  = it ? it.mission : '';
+  $('#fBenefit').value  = it ? it.benefit : '';
+  $('#fMissionType').value = it ? (it.missionType || '') : '';
   $('#fUrl').value      = it ? it.url : '';
   $('#fMemo').value     = it ? it.memo : '';
   $('#fStatus').value   = it ? it.status : 'candidate';
@@ -882,6 +908,8 @@ function saveItemModal(){
     type: $('#fType').value,
     condition: $('#fCondition').value.trim(),
     mission: $('#fMission').value.trim(),
+    benefit: $('#fBenefit').value.trim(),
+    missionType: $('#fMissionType').value,
     url: $('#fUrl').value.trim(),
     memo: $('#fMemo').value.trim()
   };
