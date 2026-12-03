@@ -643,6 +643,8 @@ function normItem(raw){
   };
 }
 function itemKey(it){
+  var id = String(it.id || '').trim();
+  if(id) return 'i:' + id.toLowerCase();
   if(it.url) return 'u:' + it.url.trim().toLowerCase();
   return 't:' + (it.platform||'').trim().toLowerCase() + '|' + (it.title||'').trim().toLowerCase();
 }
@@ -944,8 +946,9 @@ function deleteItem(){
   if(!it) return;
   if(!window.confirm('“' + it.title + '” 을 목록에서 지울까요?\n지운 뒤에는 되돌릴 수 없어요.')) return;
   var merged = readLS(K_MERGED, []);
-  var k = itemKey(it);
-  if(merged.indexOf(k) < 0) merged.push(k);
+  [itemKey(it), titleKey(it)].forEach(function(k){
+    if(merged.indexOf(k) < 0) merged.push(k);
+  });
   writeLS(K_MERGED, merged);
   items = items.filter(function(x){ return x.id !== it.id; });
   save();
@@ -973,21 +976,27 @@ function setTab(tab){
 /* =========================================================
    6. 후보 JSON (다른 기기/발굴 목록) 불러오기
    ========================================================= */
+function titleKey(it){
+  return 't:' + (it.platform||'').trim().toLowerCase() + '|' + (it.title||'').trim().toLowerCase();
+}
+
 function mergeCandidates(list, opts){
   var silent = opts && opts.silent;
   var merged = readLS(K_MERGED, []);
   var seen = {};
-  items.forEach(function(i){ seen[itemKey(i)] = 1; });
+  function mark(it){ seen[itemKey(it)] = 1; seen[titleKey(it)] = 1; }
+  items.forEach(mark);
   merged.forEach(function(k){ seen[k] = 1; });
 
   var added = 0;
   list.forEach(function(c){
     if(!c || !c.title) return;
     var it = normItem(c);
-    var k = itemKey(it);
-    if(seen[k]) return;
-    seen[k] = 1;
-    merged.push(k);
+    if(seen[itemKey(it)] || seen[titleKey(it)]) return;
+    seen[itemKey(it)] = 1;
+    seen[titleKey(it)] = 1;
+    merged.push(itemKey(it));
+    merged.push(titleKey(it));
     items.push(it);
     added++;
   });
