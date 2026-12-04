@@ -782,11 +782,11 @@ function actionHTML(it){
     return '<button type="button" class="btn primary" data-act="apply">신청하기</button>';
   }
   if(it.status === 'applied'){
-    return '<button type="button" class="btn win" data-act="win">당첨!</button>'
+    return '<button type="button" class="btn win" data-act="win">당첨 처리</button>'
       + '<button type="button" class="btn ghost" data-act="undo" title="신청 전으로">' + ICON_UNDO + '</button>';
   }
   if(it.status === 'won'){
-    return '<button type="button" class="btn primary" data-act="done">미션 완료</button>'
+    return '<button type="button" class="btn primary" data-act="done">완료 처리</button>'
       + '<button type="button" class="btn ghost" data-act="undo" title="당첨 전으로">' + ICON_UNDO + '</button>';
   }
   return '<span class="done-flag">' + ICON_CHECK + '완료</span>'
@@ -897,7 +897,7 @@ function onListClick(e){
     toast('신청 완료로 옮겼어요 · 발표를 기다려요');
   }else if(act === 'win'){
     setStatus(it, 'won');
-    toast('당첨! 진행중으로 옮겼어요 🎉');
+    toast('당첨 처리했어요 · 진행중으로 옮겼어요 🎉');
   }else if(act === 'done'){
     setStatus(it, 'done');
     toast('완료로 정리했어요 👏');
