@@ -393,7 +393,6 @@ svg{display:block;}
     <div class="em-actions">
       <button type="button" class="btn primary" id="emptyAdd">+ 첫 후보 추가</button>
       <button type="button" class="btn ghost" id="emptyLoad">📥 발굴 후보 불러오기</button>
-      <button type="button" class="btn ghost" id="emptyDemo">예시 데이터 넣어보기</button>
     </div>
   </section>
 
@@ -569,8 +568,10 @@ var ST_LABEL = { candidate:'신청 후보', applied:'신청 완료', won:'당첨
    준규님이 확정한 기준에서 빠진 21건은 이 기기 목록에 남아 있어도 지운다.
    같은 21건은 candidates.json·구글 시트 ITEMS에서도 빠졌다.
    v2: 유튜브 영상 업로드가 필수인 pp-02(MCHOSE 키보드)를 추가로 제외.
+   v3: 초기 예시 데이터 3건(닌텐도 스위치2·로지텍 G PRO X·소니 WH-1000XM6)을 이 기기에서도 지운다.
    --------------------------------------------------------- */
 var K_CURATED = 'et.curated.20261204.v2';
+var K_DEMO_CLEAN = 'et.curated.20261204.v3';
 var CURATED_OUT = ['qz-04','pp-01','cj-01','wpca-01','rv-02','lb-01','sc-01','sc-02',
   'rv-03','rp-01','ct-01','mb-01','ti-01','rv-04','gm-01','ms-01','ms-02','rv-05','rv-06','lb-02',
   'pp-02'];
@@ -696,6 +697,33 @@ function applyCuratedCriteria(){
   }
   writeLS(K_CURATED, true);
   return removed;
+}
+
+/* 초기 예시 데이터(메모에 '예시 데이터' / 제목에 '(예시)')인지 */
+function isDemoItem(it){
+  if(!it) return false;
+  return /예시\s*데이터/.test(String(it.memo || '')) || /\(예시\)/.test(String(it.title || ''));
+}
+/* 초기 예시 데이터 3건을 이 기기 목록에서 한 번만 지운다 (v3) */
+function applyDemoCleanup(){
+  if(readLS(K_DEMO_CLEAN, false)) return 0;
+  var dropped = [];
+  items = items.filter(function(it){
+    if(isDemoItem(it)){ dropped.push(it); return false; }
+    return true;
+  });
+  if(dropped.length){
+    var merged = readLS(K_MERGED, []);
+    dropped.forEach(function(it){
+      [itemKey(it), titleKey(it)].forEach(function(k){
+        if(merged.indexOf(k) < 0) merged.push(k);
+      });
+    });
+    writeLS(K_MERGED, merged);
+    writeLS(K_ITEMS, items);
+  }
+  writeLS(K_DEMO_CLEAN, true);
+  return dropped.length;
 }
 
 function save(skipPush){
@@ -1134,8 +1162,10 @@ function pullFromCloud(onDone){
       return;
     }
     var remote = Array.isArray(res.items) ? res.items.map(normItem) : [];
-    /* 기준에서 뺀 건은 시트에 남아 있어도 다시 들이지 않는다 */
-    remote = remote.filter(function(it){ return CURATED_OUT.indexOf(String(it.id || '').toLowerCase()) < 0; });
+    /* 기준에서 뺀 건·초기 예시 데이터는 시트에 남아 있어도 다시 들이지 않는다 */
+    remote = remote.filter(function(it){
+      return CURATED_OUT.indexOf(String(it.id || '').toLowerCase()) < 0 && !isDemoItem(it);
+    });
     if(!remote.length && items.length){
       /* 시트가 비어 있고 이 기기에만 자료가 있으면, 이 기기 것을 시트로 올린다 */
       setSyncState('busy', '시트가 비어 있어 이 기기 기록을 올리는 중…');
@@ -1183,10 +1213,6 @@ function bind(){
   $('#addBtn').addEventListener('click', function(){ openItemModal(null); });
   $('#emptyAdd').addEventListener('click', function(){ openItemModal(null); });
   $('#emptyLoad').addEventListener('click', function(){ fetchCandidatesFile(false); });
-  $('#emptyDemo').addEventListener('click', function(){
-    mergeCandidates(DEMO_ITEMS, {silent:true});
-    toast('예시 후보 3건을 넣었어요 · 지우고 실제 후보를 채워 주세요');
-  });
 
   $('#list').addEventListener('click', onListClick);
 
@@ -1250,34 +1276,16 @@ function bind(){
 }
 
 /* =========================================================
-   9. 예시 데이터
-   ========================================================= */
-function dPlus(n){
-  var d = new Date();
-  d.setDate(d.getDate() + n);
-  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-}
-var DEMO_ITEMS = [
-  { title:'닌텐도 스위치2 체험단 (예시)', platform:'다나와 DPG', category:'게임기·콘솔', type:'체험단(후기)',
-    condition:'구매 없이 신청 · 블로그 필요 없음', mission:'간단 후기 3줄 + 사진 2장', deadline:dPlus(3),
-    url:'', memo:'예시 데이터예요. 지우고 실제 후보를 채워 주세요.' },
-  { title:'로지텍 G PRO X 슈퍼라이트 래플 (예시)', platform:'카카오페이 페이래플', category:'전자기기·IT', type:'무리뷰 래플·추첨',
-    condition:'응모만 하면 참여 완료', mission:'당첨 시 수령 인증 1장', deadline:dPlus(6),
-    url:'', memo:'예시 데이터예요.' },
-  { title:'소니 WH-1000XM6 필드테스트 (예시)', platform:'퀘이사존', category:'전자기기·IT', type:'커뮤니티 이벤트',
-    condition:'댓글·설문 신청', mission:'사용기 1편 (커뮤니티 게시)', deadline:dPlus(13),
-    url:'', memo:'예시 데이터예요.' }
-];
-
-/* =========================================================
    10. 시작
    ========================================================= */
 function init(){
   bind();
   var pruned = applyCuratedCriteria();
+  var demoGone = applyDemoCleanup();
   syncTabs();
   renderAll();
   if(pruned) setTimeout(function(){ toast('새 기준으로 ' + pruned + '건을 정리했어요'); }, 400);
+  else if(demoGone) setTimeout(function(){ toast('초기 예시 데이터 ' + demoGone + '건을 지웠어요'); }, 400);
   syncBadgeIdle();
 
   /* 발굴 후보 파일이 있으면 자동으로 합친다 (이미 합친 건은 건너뜀) */
