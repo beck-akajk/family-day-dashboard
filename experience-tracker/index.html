@@ -783,14 +783,14 @@ function actionHTML(it){
   }
   if(it.status === 'applied'){
     return '<button type="button" class="btn win" data-act="win">당첨 처리</button>'
-      + '<button type="button" class="btn ghost" data-act="undo" title="신청 전으로">' + ICON_UNDO + '</button>';
+      + '<button type="button" class="btn ghost" data-act="undo" title="신청 전으로" aria-label="신청 전으로">' + ICON_UNDO + '</button>';
   }
   if(it.status === 'won'){
     return '<button type="button" class="btn primary" data-act="done">완료 처리</button>'
-      + '<button type="button" class="btn ghost" data-act="undo" title="당첨 전으로">' + ICON_UNDO + '</button>';
+      + '<button type="button" class="btn ghost" data-act="undo" title="당첨 전으로" aria-label="당첨 전으로">' + ICON_UNDO + '</button>';
   }
   return '<span class="done-flag">' + ICON_CHECK + '완료</span>'
-    + '<button type="button" class="btn ghost" data-act="undo" title="진행중으로">' + ICON_UNDO + '</button>';
+    + '<button type="button" class="btn ghost" data-act="undo" title="진행중으로" aria-label="진행중으로">' + ICON_UNDO + '</button>';
 }
 
 function cardHTML(it){
