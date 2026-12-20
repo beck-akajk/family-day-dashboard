@@ -561,6 +561,9 @@ var K_ITEMS  = 'et.items.v1';
 var K_URL    = 'et.syncUrl.v1';
 var K_MERGED = 'et.merged.v1';
 var STATUSES = ['candidate','applied','won','done'];
+/* 2026-12-20: 낙첨·발표 종료 건은 활성 목록(전체·신청 현황)에서 빼는 상태 'excluded'로 관리한다 */
+var EXCLUDED_OUT = ['av-01','ev-03','ev-04','ev-05','ev-06','ev-09','ev-11','ev-12','ev-13','gr-01',
+  'nc-01','pm-01','mc-01','ap-01','gw-01','nl-01','mo-01','dr-01','sr-01','md-01','mm-01','fd-01'];
 var CATS  = ['게임기·콘솔','전자기기·IT','생활·식품','기프티콘','기타'];
 var TYPES = ['체험단(후기)','무리뷰 래플·추첨','커뮤니티 이벤트','설문·투표','퀴즈·추첨','설문·퀴즈'];
 
@@ -578,6 +581,7 @@ var ST_LABEL = { candidate:'신청 후보', applied:'신청 완료', won:'당첨
 var K_CURATED = 'et.curated.20261204.v2';
 var K_DEMO_CLEAN = 'et.curated.20261204.v3';
 var K_PRUNE = 'et.curated.20261204.v4';
+var K_EXCL_1220 = 'et.curated.20261220.v5';
 var CURATED_OUT = ['qz-04','pp-01','cj-01','wpca-01','rv-02','lb-01','sc-01','sc-02',
   'rv-03','rp-01','ct-01','mb-01','ti-01','rv-04','gm-01','ms-01','ms-02','rv-05','rv-06','lb-02',
   'pp-02'];
@@ -590,7 +594,12 @@ var CURATED_APPLIED = { 'av-01':1796299872000, 'ev-01':1796305500000, 'ev-02':17
 var PRUNE_OUT = ['qz-01','qz-02','qz-03','qz-05','kp-01','rv-01','cr-01','dl-01','rn-01','as-01'];
 function isCuratedOut(id){
   var k = String(id || '').toLowerCase();
-  return CURATED_OUT.indexOf(k) >= 0 || PRUNE_OUT.indexOf(k) >= 0;
+  return CURATED_OUT.indexOf(k) >= 0 || PRUNE_OUT.indexOf(k) >= 0 || EXCLUDED_OUT.indexOf(k) >= 0;
+}
+function isExcludedItem(it){
+  if(!it) return false;
+  return String(it.status || '').toLowerCase() === 'excluded'
+    || EXCLUDED_OUT.indexOf(String(it.id || '').toLowerCase()) >= 0;
 }
 var ST_CLASS = { candidate:'st-cand', applied:'st-applied', won:'st-won', done:'st-done' };
 
@@ -663,7 +672,7 @@ function normItem(raw){
     benefit: String(o.benefit || '').slice(0,140),
     deadline: deadline,
     url: String(o.url || '').slice(0,400),
-    status: STATUSES.indexOf(o.status) >= 0 ? o.status : 'candidate',
+    status: STATUSES.indexOf(o.status) >= 0 ? o.status : (String(o.status || '').toLowerCase() === 'excluded' ? 'excluded' : 'candidate'),
     memo: String(o.memo || '').slice(0,300),
     createdAt: +o.createdAt || Date.now(),
     updatedAt: +o.updatedAt || Date.now(),
@@ -764,6 +773,28 @@ function save(skipPush){
   if(!skipPush) schedulePush();
 }
 
+/* v5 (2026-12-20): 낙첨·발표 종료 건을 이 기기 목록에서도 한 번만 지운다 */
+function applyExcludedCleanup(){
+  if(readLS(K_EXCL_1220, false)) return 0;
+  var dropped = [];
+  items = items.filter(function(it){
+    if(isExcludedItem(it)){ dropped.push(it); return false; }
+    return true;
+  });
+  if(dropped.length){
+    var merged = readLS(K_MERGED, []);
+    dropped.forEach(function(it){
+      [itemKey(it), titleKey(it)].forEach(function(k){
+        if(merged.indexOf(k) < 0) merged.push(k);
+      });
+    });
+    writeLS(K_MERGED, merged);
+    writeLS(K_ITEMS, items);
+  }
+  writeLS(K_EXCL_1220, true);
+  return dropped.length;
+}
+
 /* =========================================================
    2. 렌더
    ========================================================= */
@@ -771,8 +802,10 @@ var currentTab = 'all';
 var keyword = '';
 
 function counts(){
-  var c = { all: items.length, candidate:0, applied:0, won:0, done:0, soon:0 };
+  var c = { all: 0, candidate:0, applied:0, won:0, done:0, soon:0 };
   items.forEach(function(it){
+    if(isExcludedItem(it)) return;
+    c.all++;
     c[it.status] = (c[it.status]||0) + 1;
     if((it.status === 'candidate' || it.status === 'applied') && isSoon(it.deadline)) c.soon++;
   });
@@ -886,6 +919,7 @@ function cardHTML(it){
 function renderList(){
   var q = keyword.trim().toLowerCase();
   var list = items.filter(function(it){
+    if(isExcludedItem(it)) return false;
     if(currentTab !== 'all' && it.status !== currentTab) return false;
     return matchKeyword(it, q);
   });
@@ -896,7 +930,7 @@ function renderList(){
   $('#listCount').innerHTML = '<b>' + list.length + '</b>건 · ' + tabName
     + (q ? ' · “' + esc(keyword.trim()) + '” 검색' : '');
 
-  var emptyAll = items.length === 0;
+  var emptyAll = !items.some(function(it){ return !isExcludedItem(it); });
   $('#empty').hidden = !emptyAll;
   $('#list').hidden = emptyAll;
 
@@ -1096,7 +1130,9 @@ function mergeCandidates(list, opts){
   var added = 0;
   list.forEach(function(c){
     if(!c || !c.title) return;
+    if(String(c.status || '').toLowerCase() === 'excluded') return;
     var it = normItem(c);
+    if(isExcludedItem(it)) return;
     if(seen[itemKey(it)] || seen[titleKey(it)]) return;
     seen[itemKey(it)] = 1;
     seen[titleKey(it)] = 1;
@@ -1197,7 +1233,7 @@ function pullFromCloud(onDone){
     var remote = Array.isArray(res.items) ? res.items.map(normItem) : [];
     /* 기준에서 뺀 건·초기 예시 데이터는 시트에 남아 있어도 다시 들이지 않는다 */
     remote = remote.filter(function(it){
-      return !isCuratedOut(it.id) && !isDemoItem(it);
+      return !isCuratedOut(it.id) && !isDemoItem(it) && !isExcludedItem(it);
     });
     if(!remote.length && items.length){
       /* 시트가 비어 있고 이 기기에만 자료가 있으면, 이 기기 것을 시트로 올린다 */
@@ -1316,11 +1352,13 @@ function init(){
   var pruned = applyCuratedCriteria();
   var demoGone = applyDemoCleanup();
   var pruned4 = applyDirectApplyPrune();
+  var exclGone = applyExcludedCleanup();
   syncTabs();
   renderAll();
   if(pruned) setTimeout(function(){ toast('새 기준으로 ' + pruned + '건을 정리했어요'); }, 400);
   else if(demoGone) setTimeout(function(){ toast('초기 예시 데이터 ' + demoGone + '건을 지웠어요'); }, 400);
   else if(pruned4) setTimeout(function(){ toast('직접 신청할 수 없는 후보 ' + pruned4 + '건을 정리했어요'); }, 400);
+  else if(exclGone) setTimeout(function(){ toast('낙첨·종료 ' + exclGone + '건을 목록에서 뺐어요'); }, 400);
   syncBadgeIdle();
 
   /* 발굴 후보 파일이 있으면 자동으로 합친다 (이미 합친 건은 건너뜀) */
